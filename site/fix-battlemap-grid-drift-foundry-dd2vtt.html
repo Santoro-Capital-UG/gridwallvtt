@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"
+    />
+    <title>How to Fix Battlemap Grid Drift in Foundry VTT &amp; Export .dd2vtt — GridWallVTT Guide</title>
+    <meta
+      name="description"
+      content="Learn how to eliminate fractional grid drift (71.3px, 142.7px) on tabletop battlemaps for Foundry VTT, Roll20, and Owlbear Rodeo. Sub-pixel resampling, auto-walling, and Universal VTT (.dd2vtt) export in 3 minutes."
+    />
+    <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/fix-battlemap-grid-drift-foundry-dd2vtt.html" />
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      .guide-container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 5rem;
+        line-height: 1.7;
+      }
+      .guide-hero {
+        margin-bottom: 3rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .guide-hero h1 {
+        font-size: 2.25rem;
+        line-height: 1.25;
+        margin: 0.75rem 0 1rem;
+        color: var(--text);
+      }
+      .guide-meta {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+      .guide-content h2 {
+        font-size: 1.6rem;
+        margin: 2.5rem 0 1rem;
+        color: var(--text);
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .guide-content h3 {
+        font-size: 1.25rem;
+        margin: 1.75rem 0 0.75rem;
+        color: var(--text);
+      }
+      .guide-content p {
+        margin: 1rem 0;
+        color: var(--text);
+      }
+      .guide-content ul, .guide-content ol {
+        margin: 1rem 0 1.5rem 1.5rem;
+        color: var(--text);
+      }
+      .guide-content li {
+        margin-bottom: 0.5rem;
+      }
+      .callout {
+        background: var(--surface-2);
+        border-left: 4px solid var(--primary);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        padding: 1.25rem 1.5rem;
+        margin: 1.5rem 0;
+      }
+      .callout.warning {
+        border-left-color: var(--accent);
+      }
+      .code-block {
+        background: var(--canvas-bg);
+        color: #e2e8f0;
+        padding: 1.25rem;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        overflow-x: auto;
+        margin: 1.25rem 0;
+        border: 1px solid var(--border);
+      }
+      .cta-box {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.1));
+        border: 1px solid var(--primary);
+        border-radius: var(--radius);
+        padding: 2rem;
+        text-align: center;
+        margin: 3rem 0;
+      }
+      .cta-box h3 {
+        font-size: 1.5rem;
+        margin: 0 0 0.75rem;
+      }
+      .cta-box p {
+        max-width: 600px;
+        margin: 0 auto 1.5rem;
+        color: var(--text-muted);
+      }
+      .btn-cta-group {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .table-comparison {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.5rem 0;
+      }
+      .table-comparison th, .table-comparison td {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        text-align: left;
+      }
+      .table-comparison th {
+        background: var(--surface-2);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar" role="banner">
+      <div class="brand-group">
+        <a href="./index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: inherit;">
+          <div class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+              <rect x="2" y="2" width="24" height="24" rx="5" stroke="currentColor" stroke-width="2" />
+              <path d="M10 2v24M18 2v24M2 10h24M2 18h24" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.2" />
+              <path d="M6 22V8h10v6h6v8" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="14" cy="18" r="2.6" fill="#fbbf24" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-row">
+              <span class="brand-name" style="font-size: 1.125rem; font-weight: 700;">GridWallVTT</span>
+              <span class="badge badge-trust">🔒 Zero-Upload Studio</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="./index.html" class="btn btn-primary">
+          🚀 Open Studio
+        </a>
+      </div>
+    </header>
+
+    <main class="guide-container">
+      <article>
+        <header class="guide-hero">
+          <div class="guide-meta">
+            <span>Tabletop RPG Technical Guide</span>
+            <span>•</span>
+            <span>Foundry VTT &amp; Universal VTT (.dd2vtt)</span>
+            <span>•</span>
+            <span>5-minute read</span>
+          </div>
+          <h1>How to Fix Battlemap Grid Drift in Foundry VTT &amp; Export .dd2vtt</h1>
+          <p class="dialog-sub" style="font-size: 1.1rem; color: var(--text-muted); margin: 0;">
+            Why flat battlemaps drift out of alignment across rows, the mathematical cause of fractional pixel grids (71.3px vs 70px), and how to resample and auto-wall them in seconds.
+          </p>
+        </header>
+
+        <section class="guide-content">
+          <h2>1. The Problem: What is Battlemap Grid Drift?</h2>
+          <p>
+            Every Game Master running D&amp;D 5e, Pathfinder 2e, or Call of Cthulhu on Virtual Tabletops (Foundry VTT, Roll20, Owlbear Rodeo) has experienced this nightmare:
+          </p>
+          <ul>
+            <li>You import a gorgeous battlemap from Patreon, Reddit, or an adventure PDF.</li>
+            <li>You align the top-left square perfectly using Foundry's grid configuration tool.</li>
+            <li>By the time you look at the bottom-right room 20 squares away, the grid has drifted by <strong>26 pixels</strong> — tokens snap halfway between walls, line-of-sight walls intersect empty hallways, and movement measurements become frustratingly inaccurate.</li>
+          </ul>
+
+          <div class="callout warning">
+            <strong>The Mathematical Reality:</strong> Virtual Tabletop grids require <em>integer</em> pixel dimensions (e.g., 70px, 100px, 140px per grid square). If an artist rendered a 30×20 map at 2,139 × 1,426 pixels, each grid square is exactly <strong>71.3 pixels wide</strong>.
+            Over 20 squares, that 1.3px fractional difference accumulates:
+            <div class="code-block">Cumulative Drift = 20 cells × (71.3 px - 70.0 px) = +26.0 pixels!</div>
+          </div>
+
+          <h2>2. Why Resizing in Image Editors Fails</h2>
+          <p>
+            Game Masters frequently attempt to fix this by scaling the entire image in Photoshop, GIMP, or Paint.NET to an integer multiple (like 2,100 × 1,400). However, this often introduces new problems:
+          </p>
+          <table class="table-comparison">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Grid Alignment</th>
+                <th>Image Quality</th>
+                <th>VTT Walls &amp; Doors</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Foundry Built-in Grid Scale</strong></td>
+                <td>Drifts on fractional sizes; doesn't re-align cropped margins.</td>
+                <td>Original resolution</td>
+                <td>Manual hand-drawing required</td>
+              </tr>
+              <tr>
+                <td><strong>Photoshop / GIMP Bilinear Scale</strong></td>
+                <td>Distorts if borders or titles have uneven pixel margins.</td>
+                <td>Bilinear blur on grid lines</td>
+                <td>None (flat raster only)</td>
+              </tr>
+              <tr>
+                <td><strong>GridWallVTT 2-Point Resampler</strong></td>
+                <td><strong>Sub-pixel exact (0.00px drift)</strong> via affine 2-point calibration</td>
+                <td>Sharp bicubic resampling + 80% WebP compression</td>
+                <td><strong>Instant .dd2vtt &amp; Foundry JSON</strong> with auto-walls &amp; doors</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>3. The 3-Minute Solution with GridWallVTT</h2>
+          <p>
+            GridWallVTT was created to solve battlemap preparation without tedious manual measuring or desktop installs. It runs entirely inside your browser with <strong>zero server uploads</strong> (enforced by strict Content Security Policy).
+          </p>
+
+          <h3>Step 1: Calibrate Across Multiple Squares (Sub-Pixel Precision)</h3>
+          <p>
+            Instead of trying to measure one small 70px square (where a 1-pixel drag error equals a massive 1.4% error), place Handle <strong>A</strong> on an intersection near the top-left, and Handle <strong>B</strong> on an intersection 5 to 10 squares away.
+          </p>
+          <p>
+            Because the span covers multiple cells, any placement uncertainty is divided by the span count, giving sub-pixel precision down to 0.05 pixels.
+          </p>
+
+          <h3>Step 2: 1-Click Resample &amp; Crop to Whole Grid Squares</h3>
+          <p>
+            Hit <strong>"Resample &amp; Crop to Grid"</strong>. GridWallVTT creates a clean, square-pixel raster where every cell is exactly 70px, 100px, or 140px, trims uneven outer margins, and compresses the result to modern WebP (often reducing a 15 MB PNG to under 2.5 MB without visible quality loss).
+          </p>
+
+          <h3>Step 3: Rapid Hybrid Walling</h3>
+          <ul>
+            <li><strong>For High-Contrast B&amp;W Dungeon Maps (Dyson Logos, Dungeon Scrawl):</strong> Click <em>"Auto-Trace Walls"</em>. Edge contours are extracted in under 200 milliseconds and simplified with Douglas-Peucker algorithms to prevent Foundry WebGL lag.</li>
+            <li><strong>For Full-Color Patreon Maps (CzePeku, Neutral Party):</strong> Use the <em>"Room Flood-Fill"</em> tool. Click any room floor to automatically detect the bounding walls around rugs, tables, and clutter.</li>
+            <li><strong>Doors &amp; Windows:</strong> Click any wall segment to toggle it into an openable door or transparent glass window.</li>
+          </ul>
+
+          <h3>Step 4: Test with Live 60fps Raycast Fog-of-War</h3>
+          <p>
+            Drag the virtual torch token across rooms. The 2D raycasting engine shows the exact visibility polygon in real time, guaranteeing there are no light leaks or missing corners before you enter your game session.
+          </p>
+
+          <h3>Step 5: Export to .dd2vtt or Foundry VTT v12/v13 Scene JSON</h3>
+          <p>
+            Export as:
+          </p>
+          <ul>
+            <li><strong>Universal VTT (<code>.dd2vtt</code>):</strong> Compatible with the Universal Battlemap Importer module in Foundry VTT, Roll20, and Owlbear Rodeo. Includes embedded WebP image, grid dimensions, wall coordinates, doors, and ambient light sources.</li>
+            <li><strong>Foundry VTT Scene JSON:</strong> Ready to drop straight into your Foundry v12 or v13 world data folder.</li>
+          </ul>
+
+          <div class="cta-box">
+            <h3>Ready to prep your battlemaps in 3 minutes?</h3>
+            <p>
+              Free to use forever for standard encounter maps. Works 100% locally and offline in any modern browser.
+            </p>
+            <div class="btn-cta-group">
+              <a href="./index.html" class="btn btn-primary" style="padding: 0.75rem 1.5rem; font-size: 1rem;">
+                🚀 Open GridWallVTT Studio
+              </a>
+              <a href="https://santorocapital.gumroad.com/l/gridwallvtt-pro" target="_blank" rel="noopener noreferrer" class="btn btn-pro" style="padding: 0.75rem 1.5rem; font-size: 1rem;">
+                ✦ Pro Lifetime License ($15)
+              </a>
+            </div>
+          </div>
+
+          <h2>4. Frequently Asked Questions (FAQ)</h2>
+          <h3>Does GridWallVTT upload my battlemaps to a server?</h3>
+          <p>
+            <strong>Never.</strong> GridWallVTT enforces a strict Content Security Policy (<code>connect-src 'none'</code>) that prevents the browser from sending network requests or uploading files. All pixel processing, edge detection, and exports happen in your local device's memory.
+          </p>
+
+          <h3>Which Virtual Tabletops are supported?</h3>
+          <p>
+            GridWallVTT exports Universal VTT (<code>.dd2vtt</code>) files supported by Foundry VTT, Roll20 (via Universal VTT importer scripts), Owlbear Rodeo, and Arkenforge. It also exports native Foundry VTT v12/v13 Scene JSON directly.
+          </p>
+
+          <h3>What is included in the Free vs. Pro Tier?</h3>
+          <p>
+            The Free tier includes the complete Sub-Pixel 2-Point Grid Resampler, WebP compression, 1-Click Auto-Wall, Room Flood-Fill, 60fps live raycast fog-of-war, and <code>.dd2vtt</code> export for maps up to 20×20 grid squares and 40 wall segments (covering typical tavern and dungeon encounters). The Pro tier ($15 one-time lifetime license on Gumroad) unlocks unlimited 8K resolution, unlimited walls, native Foundry Scene JSON, batch queue processing, and local PDF adventure map extraction.
+          </p>
+        </section>
+      </article>
+    </main>
+
+    <footer class="statusbar" style="position: static; margin-top: 4rem; justify-content: center; padding: 1.5rem;">
+      <span>© 2026 GridWallVTT Contributors · Licensed under MIT · Zero-Upload Offline Studio</span>
+    </footer>
+  </body>
+</html>

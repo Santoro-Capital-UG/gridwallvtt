@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"
+    />
+    <title>GridWallVTT — Zero-Upload 3-Minute Battlemap Prep Studio</title>
+    <meta
+      name="description"
+      content="Zero-upload battlemap prep studio for Foundry VTT, Roll20 &amp; Owlbear Rodeo. Fix sub-pixel grid drift, compress to WebP, auto-trace dungeon walls, flood-fill color rooms, preview 60fps raycast Fog-of-War &amp; export .dd2vtt / Foundry v12-v13 JSON."
+    />
+    <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar" role="banner">
+      <div class="brand-group">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="5" stroke="currentColor" stroke-width="2" />
+            <path d="M10 2v24M18 2v24M2 10h24M2 18h24" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.2" />
+            <path d="M6 22V8h10v6h6v8" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="14" cy="18" r="2.6" fill="#fbbf24" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-row">
+            <h1 class="brand-name">GridWallVTT</h1>
+            <span class="badge badge-trust" title="Strict CSP connect-src 'none': no file uploads, no tracking, works offline">
+              🔒 Zero-Upload · Offline Local
+            </span>
+            <span id="tierBadge" class="badge badge-free">FREE TIER</span>
+          </div>
+          <p class="brand-tagline">
+            Auto-Trace for B&amp;W Dungeon/PDF maps · Smart Room Flood-Fill &amp; Sub-Pixel Resampler for full-color Patreon maps
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnDemoDungeon" type="button" class="btn btn-demo" title="Load B&W Sunken Crypt for 1-Click Auto-Wall">
+          🏰 Demo: B&amp;W Dungeon
+        </button>
+        <button id="btnDemoTavern" type="button" class="btn btn-demo" title="Load 71.3px Drifted Tavern for Sub-Pixel Resampler &amp; Room Tracer">
+          🍺 Demo: 71.3px Drift Tavern
+        </button>
+        <button id="btnTheme" type="button" class="btn btn-ghost" aria-label="Toggle color theme" title="Toggle Light / Dark theme">
+          ◐ Theme
+        </button>
+        <a href="./fix-battlemap-grid-drift-foundry-dd2vtt.html" class="btn btn-ghost" title="Battlemap Grid Drift &amp; .dd2vtt Guide">
+          📖 Guide
+        </a>
+        <button id="btnProModal" type="button" class="btn btn-pro">
+          ✦ Unlock Pro ($15)
+        </button>
+      </div>
+    </header>
+
+    <main class="studio-shell">
+      <!-- Left Tools & Map Prep Inspector -->
+      <aside class="sidebar" aria-label="Battlemap Prep Controls">
+        <!-- Map Import / Dropzone -->
+        <section class="panel" aria-labelledby="sec-import">
+          <div class="panel-head">
+            <h2 id="sec-import">1. Load Battlemap</h2>
+            <span class="hint-pill">PNG · JPG · WebP · PDF</span>
+          </div>
+          <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Drop battlemap image or adventure PDF, or press Enter to choose files">
+            <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,.pdf" multiple hidden />
+            <span class="dropzone-title">Drop map image(s) or PDF here</span>
+            <span class="dropzone-sub">Processed 100% locally in your browser · Never uploaded</span>
+          </div>
+          <div id="batchStrip" class="batch-strip" hidden>
+            <div class="batch-header">
+              <span id="batchCountLabel">Batch Queue (0)</span>
+              <button id="btnClearBatch" type="button" class="btn-link">Clear</button>
+            </div>
+            <div id="batchList" class="batch-list"></div>
+          </div>
+        </section>
+
+        <!-- Workflow Mode Selector -->
+        <section class="panel" aria-labelledby="sec-mode">
+          <div class="panel-head">
+            <h2 id="sec-mode">2. Active Tool</h2>
+            <button id="btnUndo" type="button" class="btn-link" title="Undo wall/light edit (Ctrl+Z)" disabled>↶ Undo</button>
+          </div>
+          <div class="tool-grid" role="radiogroup" aria-label="Canvas interaction mode">
+            <button type="button" class="tool-btn is-active" data-mode="calibrate" aria-pressed="true">
+              <span class="tool-key">1</span>
+              <span class="tool-label">Grid Resampler</span>
+            </button>
+            <button type="button" class="tool-btn" data-mode="flood" aria-pressed="false">
+              <span class="tool-key">2</span>
+              <span class="tool-label">Room Flood-Fill</span>
+            </button>
+            <button type="button" class="tool-btn" data-mode="draw" aria-pressed="false">
+              <span class="tool-key">3</span>
+              <span class="tool-label">Chain Walls</span>
+            </button>
+            <button type="button" class="tool-btn" data-mode="portal" aria-pressed="false">
+              <span class="tool-key">4</span>
+              <span class="tool-label">Wall ↔ Door/Win</span>
+            </button>
+            <button type="button" class="tool-btn" data-mode="light" aria-pressed="false">
+              <span class="tool-key">5</span>
+              <span class="tool-label">Place Lights</span>
+            </button>
+            <button type="button" class="tool-btn" data-mode="torch" aria-pressed="false">
+              <span class="tool-key">6</span>
+              <span class="tool-label">Raycast Torch</span>
+            </button>
+          </div>
+          <p id="modeHelp" class="mode-help">
+            Drag handles <strong>A</strong> &amp; <strong>B</strong> onto grid intersections spanning multiple squares to eliminate fractional drift.
+          </p>
+        </section>
+
+        <!-- Sub-Pixel Grid Resampler & WebP Optimizer -->
+        <section class="panel" aria-labelledby="sec-grid">
+          <div class="panel-head">
+            <h2 id="sec-grid">3. Sub-Pixel Grid &amp; WebP</h2>
+            <span id="driftBadge" class="metric-pill">70.0 px/cell</span>
+          </div>
+          <div class="field-row">
+            <label>
+              <span>Span Cols</span>
+              <input id="calCols" type="number" min="1" max="50" value="5" />
+            </label>
+            <label>
+              <span>Span Rows</span>
+              <input id="calRows" type="number" min="1" max="50" value="5" />
+            </label>
+            <label>
+              <span>Target PPG</span>
+              <select id="targetPpg">
+                <option value="70" selected>70 px (Roll20/Std)</option>
+                <option value="100">100 px (Foundry)</option>
+                <option value="140">140 px (HD VTT)</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row compact">
+            <label class="check-label">
+              <input id="lockSquare" type="checkbox" checked />
+              <span>Lock square ratio</span>
+            </label>
+            <label class="check-label">
+              <input id="cropWhole" type="checkbox" checked />
+              <span>Crop to exact cells</span>
+            </label>
+          </div>
+          <label class="range-field">
+            <div class="range-top">
+              <span>WebP Compression Quality</span>
+              <strong id="webpQualityVal">82%</strong>
+            </div>
+            <input id="webpQuality" type="range" min="45" max="95" value="82" />
+          </label>
+          <div id="sizeSavingsBox" class="savings-box">
+            <span>Original: <strong id="origBytes">—</strong></span>
+            <span>WebP: <strong id="webpBytes">—</strong></span>
+            <span id="savingsPct" class="savings-pct">—</span>
+          </div>
+          <button id="btnApplyResample" type="button" class="btn btn-primary btn-full">
+            ⚡ Resample Grid &amp; Optimize WebP
+          </button>
+        </section>
+
+        <!-- Hybrid Auto-Wall & Smart Room Tracer -->
+        <section class="panel" aria-labelledby="sec-walls">
+          <div class="panel-head">
+            <h2 id="sec-walls">4. Hybrid Walling</h2>
+            <button id="btnClearWalls" type="button" class="btn-link danger">Clear Walls</button>
+          </div>
+          <p class="honest-note">
+            <strong>Best practice:</strong> Use <em>Auto-Wall Trace</em> for high-contrast B&amp;W dungeon/PDF maps. For full-color Patreon maps, switch to <em>Room Flood-Fill (2)</em> or <em>Chain Walls (3)</em>.
+          </p>
+          <div class="field-row">
+            <label class="range-field">
+              <div class="range-top">
+                <span>Ink Threshold</span>
+                <strong id="darkThreshVal">105</strong>
+              </div>
+              <input id="darkThreshold" type="range" min="40" max="180" value="105" />
+            </label>
+            <label class="range-field">
+              <div class="range-top">
+                <span>Douglas-Peucker ε</span>
+                <strong id="dpEpsilonVal">6.5 px</strong>
+              </div>
+              <input id="dpEpsilon" type="range" min="1.5" max="14" step="0.5" value="6.5" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="range-field">
+              <div class="range-top">
+                <span>Flood Tolerance</span>
+                <strong id="floodTolVal">42</strong>
+              </div>
+              <input id="floodTolerance" type="range" min="15" max="90" value="42" />
+            </label>
+            <label>
+              <span>Draw Snap</span>
+              <select id="snapMode">
+                <option value="half" selected>Half-Grid</option>
+                <option value="full">Full-Grid</option>
+                <option value="off">Freehand</option>
+              </select>
+            </label>
+          </div>
+          <div class="btn-split">
+            <button id="btnAutoWall" type="button" class="btn btn-accent">
+              ✨ 1-Click Auto-Wall (B&amp;W)
+            </button>
+            <button id="btnRoomFloodMode" type="button" class="btn btn-secondary">
+              🪣 Flood-Fill Room
+            </button>
+          </div>
+          <div id="wallStats" class="stats-line">
+            Walls: 0 · Doors: 0 · Windows: 0 · Lights: 0
+          </div>
+        </section>
+
+        <!-- Live Raycast & VTT Exports -->
+        <section class="panel" aria-labelledby="sec-export">
+          <div class="panel-head">
+            <h2 id="sec-export">5. Raycast &amp; VTT Export</h2>
+            <label class="check-label">
+              <input id="toggleFog" type="checkbox" checked />
+              <span>Live Fog</span>
+            </label>
+          </div>
+          <label class="range-field">
+            <div class="range-top">
+              <span>Torch Sight Radius</span>
+              <strong id="torchRadiusVal">6.0 sq</strong>
+            </div>
+            <input id="torchRadius" type="range" min="2" max="16" step="0.5" value="6" />
+          </label>
+
+          <div id="tierMeter" class="tier-meter">
+            <div class="meter-row">
+              <span>Grid Size</span>
+              <strong id="meterGrid">0×0 / 20×20 Free</strong>
+            </div>
+            <div class="meter-row">
+              <span>Wall &amp; Portal Segments</span>
+              <strong id="meterWalls">0 / 40 Free</strong>
+            </div>
+          </div>
+
+          <div class="export-stack">
+            <button id="btnExportDD2VTT" type="button" class="btn btn-primary btn-full">
+              ⬇ Export Universal VTT (.dd2vtt)
+            </button>
+            <button id="btnExportFoundry" type="button" class="btn btn-secondary btn-full">
+              ⬇ Export Foundry v12/v13 Scene JSON <span class="pro-tag">PRO</span>
+            </button>
+            <button id="btnExportWebP" type="button" class="btn btn-ghost btn-full">
+              ⬇ Download Optimized .webp Image
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Main Interactive Battlemap Canvas Stage -->
+      <section class="stage-wrap" aria-label="Interactive Battlemap Canvas">
+        <div class="stage-toolbar">
+          <div class="stage-left">
+            <strong id="mapTitle">Loading Demo Battlemap…</strong>
+            <span id="mapMeta" class="stage-meta"></span>
+          </div>
+          <div class="stage-controls">
+            <label class="check-label">
+              <input id="toggleGridOverlay" type="checkbox" checked />
+              <span>Grid</span>
+            </label>
+            <label class="check-label">
+              <input id="toggleWallOverlay" type="checkbox" checked />
+              <span>Walls</span>
+            </label>
+            <div class="zoom-group">
+              <button id="btnZoomOut" type="button" class="btn-icon" aria-label="Zoom out">−</button>
+              <span id="zoomLabel" class="zoom-label">100%</span>
+              <button id="btnZoomIn" type="button" class="btn-icon" aria-label="Zoom in">+</button>
+              <button id="btnZoomFit" type="button" class="btn-icon" title="Fit map to viewport">Fit</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="canvasViewport" class="canvas-viewport">
+          <canvas id="studioCanvas" aria-label="Battlemap editor canvas with grid overlay, walls, portals, and live raycast fog-of-war"></canvas>
+        </div>
+
+        <footer class="statusbar" role="status" aria-live="polite">
+          <span id="statusText">Ready. Load a demo battlemap or drop your own PNG/JPG/WebP/PDF.</span>
+          <a href="./fix-battlemap-grid-drift-foundry-dd2vtt.html" class="guide-link" style="color: var(--text-muted); text-decoration: underline; font-size: 11px;">Guide: Fix Grid Drift</a>
+          <span id="cursorCoords" class="coords">x: 0, y: 0</span>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Accessible Pro Unlock Modal (<dialog closedby="any"> + Safari backdrop fallback) -->
+    <dialog id="proDialog" closedby="any" aria-labelledby="proDialogTitle">
+      <div class="dialog-card">
+        <div class="dialog-head">
+          <div>
+            <h2 id="proDialogTitle">GridWallVTT Pro — Lifetime Offline Unlock</h2>
+            <p class="dialog-sub">One-time payment via Gumroad Merchant-of-Record · No subscription · Works 100% offline forever</p>
+          </div>
+          <button id="btnClosePro" type="button" class="btn-icon" aria-label="Close Pro dialog">✕</button>
+        </div>
+
+        <div id="proGateAlert" class="gate-alert" hidden></div>
+
+        <div class="compare-grid">
+          <div class="tier-card">
+            <h3>Free Studio</h3>
+            <p class="price">$0 <span>forever</span></p>
+            <ul>
+              <li>Full Sub-Pixel 2-Point Grid Resampler</li>
+              <li>WebP Compression &amp; Live Savings Preview</li>
+              <li>1-Click Auto-Wall &amp; Smart Room Flood-Fill</li>
+              <li>Live 60fps 2D-Raycast Fog-of-War Preview</li>
+              <li><code>.dd2vtt</code> export up to <strong>20×20 grid &amp; 40 walls</strong></li>
+            </ul>
+          </div>
+          <div class="tier-card is-featured">
+            <h3>Pro Unlock</h3>
+            <p class="price">$15 <span>one-time</span></p>
+            <ul>
+              <li>Unlimited 8K Battlemap Resolution &amp; Grid Size</li>
+              <li>Unlimited Walls, Doors, Windows &amp; Lights</li>
+              <li>Native <strong>Foundry VTT v12 / v13 Scene JSON</strong> Export</li>
+              <li>Multi-Map Batch Queue Processing</li>
+              <li>Local Adventure PDF Map Extractor (Zero-Upload)</li>
+            </ul>
+            <a
+              id="gumroadCheckoutLink"
+              class="btn btn-pro btn-full"
+              href="https://santorocapital.gumroad.com/l/gridwallvtt-pro"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get Pro Key ($15 One-Time via Gumroad) →
+            </a>
+          </div>
+        </div>
+
+        <form id="licenseForm" class="license-form">
+          <label for="licenseKeyInput">
+            <strong>Already have a Pro License Key?</strong> (Verified offline via WebCrypto Ed25519)
+          </label>
+          <div class="license-row">
+            <input
+              id="licenseKeyInput"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="GWPRO-eyJwIjoiR1dQUk8iLC..."
+            />
+            <button type="submit" class="btn btn-primary">Verify &amp; Activate</button>
+          </div>
+          <div id="licenseFeedback" class="license-feedback" role="alert"></div>
+          <div id="proActiveBox" class="pro-active-box" hidden>
+            <span id="proActiveInfo"></span>
+            <button id="btnDeactivatePro" type="button" class="btn-link danger">Remove Key</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

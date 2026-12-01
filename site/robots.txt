@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://santoro-capital-ug.github.io/gridwallvtt/sitemap.xml
