@@ -14,6 +14,86 @@
       content="Zero-upload battlemap prep studio for Foundry VTT, Roll20 &amp; Owlbear Rodeo. Fix sub-pixel grid drift, compress to WebP, auto-trace dungeon walls, flood-fill color rooms, preview 60fps raycast Fog-of-War &amp; export .dd2vtt / Foundry v12-v13 JSON."
     />
     <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="GridWallVTT — Zero-Upload 3-Minute Battlemap Prep Studio" />
+    <meta
+      property="og:description"
+      content="Zero-upload battlemap prep studio for Foundry VTT, Roll20 &amp; Owlbear Rodeo. Fix sub-pixel grid drift, compress to WebP, auto-trace dungeon walls, flood-fill color rooms, preview 60fps raycast Fog-of-War &amp; export .dd2vtt / Foundry v12-v13 JSON."
+    />
+    <meta property="og:url" content="https://santoro-capital-ug.github.io/gridwallvtt/" />
+    <meta property="og:site_name" content="GridWallVTT" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="GridWallVTT — Zero-Upload Battlemap Prep Studio" />
+    <meta
+      name="twitter:description"
+      content="Fix fractional grid drift, auto-trace walls, test LoS raycasting, and export .dd2vtt &amp; Foundry VTT Scene JSON. 100% offline in your browser."
+    />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "GridWallVTT",
+          "operatingSystem": "Any (Web Browser)",
+          "applicationCategory": "MultimediaApplication",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "description": "Zero-upload battlemap prep studio for Foundry VTT, Roll20 & Owlbear Rodeo. Eliminates fractional grid drift, auto-traces dungeon walls with Douglas-Peucker polygon reduction, simulates 60fps line-of-sight raycasting, and exports .dd2vtt & Foundry VTT scene JSON.",
+          "url": "https://santoro-capital-ug.github.io/gridwallvtt/",
+          "featureList": [
+            "Sub-pixel 2-point battlemap grid resampling",
+            "Automatic contour edge tracing with Douglas-Peucker simplification",
+            "Smart room color-flood detection",
+            "60fps real-time 2D line-of-sight raycast testing",
+            "Universal VTT (.dd2vtt) and Foundry VTT v12/v13 Scene JSON export",
+            "Zero-upload client-side execution with strict CSP connect-src 'none'",
+            "Local PDF adventure battlemap extractor"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How does GridWallVTT fix battlemap grid drift in Foundry VTT and Roll20?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Many digital battlemaps suffer from fractional grid sizes such as 71.3px or 142.7px, causing VTT grids to drift further out of alignment the farther tokens move across the canvas. GridWallVTT's sub-pixel 2-point resampler computes the exact affine transformation and resamples the canvas to clean integer grid sizes (e.g. 70px, 100px, 140px) without blurry distortion."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does automatic dungeon wall tracing work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GridWallVTT analyzes black-and-white or high-contrast dungeon maps (like Dyson Logos or scanned adventure PDFs) using Sobel luminance edge filtering and marching contour tracing. It then runs Douglas-Peucker polygon simplification to collapse thousands of jagged raster pixels into clean vector wall lines, reducing wall counts by over 90% while keeping VTT rendering fast."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Are battlemaps uploaded to a server?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. GridWallVTT is strictly 100% client-side and enforces a Content Security Policy with connect-src 'none'. Your maps and files never leave your browser, making it completely safe for proprietary or commercial adventure modules."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which virtual tabletop (VTT) formats are supported for export?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GridWallVTT exports Universal VTT (.dd2vtt v0.3) compatible with Foundry VTT, Roll20, and Owlbear Rodeo, as well as native Foundry VTT v12 and v13 Scene JSON files with walls, doors, windows, and light sources pre-configured."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
