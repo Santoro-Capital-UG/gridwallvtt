@@ -56,7 +56,7 @@ const state = {
   showWalls: true,
 
   // Mode & Viewport Camera
-  mode: 'calibrate', // 'calibrate' | 'flood' | 'draw' | 'portal' | 'light' | 'torch'
+  mode: 'torch', // 'calibrate' | 'flood' | 'draw' | 'portal' | 'light' | 'torch'
   zoom: 1,
   panX: 24,
   panY: 24,
@@ -129,6 +129,7 @@ const els = {
   meterGrid: $('meterGrid'),
   meterWalls: $('meterWalls'),
   btnExportDD2VTT: $('btnExportDD2VTT'),
+  btnQuickExport: $('btnQuickExport'),
   btnExportFoundry: $('btnExportFoundry'),
   btnExportWebP: $('btnExportWebP'),
 
@@ -171,7 +172,7 @@ const MODE_DESCRIPTIONS = {
   light:
     'Click on the map to place a dynamic light source. Right-click near an existing light to remove it.',
   torch:
-    'Move or drag the glowing Torch Token across the map to preview real-time 60fps 2D-Raycast Fog-of-War.',
+    'Move or drag the glowing Torch Token across the map to preview real-time Torch & Fog-of-War.',
 };
 
 // ============================================================================
@@ -259,12 +260,12 @@ async function loadSampleMap(sampleId, { autoTraceImmediately = false } = {}) {
     runAutoWallDetection();
     setMode('torch');
     setStatus(
-      `Loaded "${sample.name}" and auto-traced ${state.walls.length} Douglas-Peucker walls! Drag the Torch Token to test live 60fps Fog-of-War.`
+      `Loaded "${sample.name}" with ${state.walls.length} auto-traced vector walls! Drag the Torch Token to test live 60fps Fog-of-War.`
     );
   } else {
     setMode('calibrate');
     setStatus(
-      `Loaded "${sample.name}" (${sample.nominalPpg}px drifted grid). Click "Resample Grid & Optimize WebP" to snap to exact 70px + shrink size!`
+      `Loaded "${sample.name}" (${sample.nominalPpg}px drifted grid). Click "Snap Grid & Optimize WebP" to snap to exact 70px + shrink size!`
     );
   }
 }
@@ -597,7 +598,7 @@ function runAutoWallDetection() {
 
   const ms = Math.round(performance.now() - t0);
   setStatus(
-    `Auto-Wall detected ${res.walls.length} walls across ${res.contourCount} contours in ${ms}ms (Douglas-Peucker: ${res.rawVertexCount} → ${res.simplifiedVertexCount} pts, −${res.reductionPercent}% WebGL load).`
+    `Auto-Wall detected ${res.walls.length} walls across ${res.contourCount} contours in ${ms}ms (Wall Smoothing: ${res.rawVertexCount} → ${res.simplifiedVertexCount} pts, −${res.reductionPercent}% VTT load).`
   );
 }
 
@@ -754,7 +755,7 @@ async function handleLicenseSubmit(e) {
     state.isPro = true;
     state.proPayload = result.payload;
     localStorage.setItem(STORAGE_LICENSE_KEY, key);
-    els.licenseFeedback.textContent = `✓ Verified offline via Ed25519! Pro unlocked for ID: ${result.payload.i || 'PRO'}.`;
+    els.licenseFeedback.textContent = `✓ Pro license unlocked offline! Active ID: ${result.payload.i || 'PRO'}. Digital signature verified.`;
     els.licenseFeedback.className = 'license-feedback ok';
     els.proGateAlert.hidden = true;
     updateTierUI();
@@ -872,7 +873,7 @@ function render() {
   if (state.mode === 'draw' && state.activeChainStart) {
     const target = snapMapPoint(state.mouseMap);
     ctx.save();
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = '#D4A24C';
     ctx.lineWidth = 2.5 / state.zoom;
     ctx.setLineDash([6 / state.zoom, 4 / state.zoom]);
     ctx.beginPath();
@@ -904,7 +905,7 @@ function drawGridOverlay(mw, mh) {
 
   ctx.save();
   ctx.strokeStyle =
-    state.mode === 'calibrate' ? 'rgba(236, 72, 153, 0.55)' : 'rgba(56, 189, 248, 0.28)';
+    state.mode === 'calibrate' ? 'rgba(212, 162, 76, 0.45)' : 'rgba(243, 236, 224, 0.18)';
   ctx.lineWidth = 1 / state.zoom;
   ctx.beginPath();
   for (let x = ox; x <= mw + 0.5; x += cellW) {
@@ -978,15 +979,15 @@ function drawWallsAndPortals() {
     ctx.lineWidth = isHover ? lw * 1.85 : lw;
 
     if (w.type === 'door') {
-      ctx.strokeStyle = w.doorState === 'open' ? '#34d399' : '#f59e0b';
+      ctx.strokeStyle = w.doorState === 'open' ? '#3E8E6E' : '#D96B27';
       if (w.doorState === 'open') {
         ctx.setLineDash([7 / state.zoom, 5 / state.zoom]);
       }
     } else if (w.type === 'window') {
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = '#4A8AB7';
       ctx.setLineDash([4 / state.zoom, 4 / state.zoom]);
     } else {
-      ctx.strokeStyle = isHover ? '#ffffff' : '#fb7185';
+      ctx.strokeStyle = isHover ? '#FFF5E0' : '#D4A24C';
     }
 
     ctx.beginPath();
@@ -1006,7 +1007,7 @@ function drawWallsAndPortals() {
     if (w.type === 'door' || w.type === 'window') {
       const mx = (w.a.x + w.b.x) * 0.5;
       const my = (w.a.y + w.b.y) * 0.5;
-      ctx.fillStyle = w.type === 'window' ? '#0284c7' : w.doorState === 'open' ? '#059669' : '#b45309';
+      ctx.fillStyle = w.type === 'window' ? '#4A8AB7' : w.doorState === 'open' ? '#3E8E6E' : '#D96B27';
       ctx.beginPath();
       ctx.arc(mx, my, 6 / state.zoom, 0, Math.PI * 2);
       ctx.fill();
@@ -1043,7 +1044,7 @@ function drawLights() {
 function drawCalibrationHandles() {
   const { x1, y1, x2, y2 } = state.cal;
   ctx.save();
-  ctx.strokeStyle = '#ec4899';
+  ctx.strokeStyle = '#D4A24C';
   ctx.lineWidth = 2.4 / state.zoom;
   ctx.setLineDash([8 / state.zoom, 5 / state.zoom]);
   ctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
@@ -1051,14 +1052,14 @@ function drawCalibrationHandles() {
 
   const drawHandle = (x, y, label) => {
     const r = 10 / state.zoom;
-    ctx.fillStyle = '#ec4899';
+    ctx.fillStyle = '#D4A24C';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = '#14100B';
     ctx.lineWidth = 2 / state.zoom;
     ctx.stroke();
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#14100B';
     ctx.font = `bold ${11 / state.zoom}px ${getComputedStyle(document.body).fontFamily}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1489,6 +1490,7 @@ function bindUIEvents() {
 
   // Exports
   els.btnExportDD2VTT.addEventListener('click', handleExportDD2VTT);
+  if (els.btnQuickExport) els.btnQuickExport.addEventListener('click', handleExportDD2VTT);
   els.btnExportFoundry.addEventListener('click', handleExportFoundry);
   els.btnExportWebP.addEventListener('click', handleExportWebP);
 
@@ -1595,7 +1597,7 @@ function updateAllMetricsUI() {
     else if (s.type === 'window') winCnt++;
     else wallCnt++;
   }
-  els.wallStats.textContent = `Walls: ${wallCnt} · Doors: ${doorCnt} · Windows: ${winCnt} · Lights: ${state.lights.length}`;
+  els.wallStats.textContent = `${wallCnt} Walls · ${doorCnt} Doors · ${winCnt} Win · ${state.lights.length} Lights`;
 
   const overGrid = !state.isPro && (cols > FREE_LIMITS.maxCols || rows > FREE_LIMITS.maxRows);
   const overWalls = !state.isPro && state.walls.length > FREE_LIMITS.maxWalls;

@@ -86,8 +86,8 @@
         border: 1px solid var(--border);
       }
       .cta-box {
-        background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.1));
-        border: 1px solid var(--primary);
+        background: linear-gradient(135deg, rgba(212, 162, 76, 0.12), rgba(217, 107, 39, 0.08));
+        border: 1px solid var(--border-brass);
         border-radius: var(--radius);
         padding: 2rem;
         text-align: center;
@@ -128,11 +128,18 @@
       <div class="brand-group">
         <a href="./index.html" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: inherit;">
           <div class="logo-mark" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
-              <rect x="2" y="2" width="24" height="24" rx="5" stroke="currentColor" stroke-width="2" />
-              <path d="M10 2v24M18 2v24M2 10h24M2 18h24" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.2" />
-              <path d="M6 22V8h10v6h6v8" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="14" cy="18" r="2.6" fill="#fbbf24" />
+            <svg viewBox="0 0 36 36" width="30" height="30" fill="none">
+              <rect x="2" y="2" width="32" height="32" rx="7" fill="#1B1815" stroke="#362F28" stroke-width="1.5" />
+              <path d="M12 3v30M24 3v30M3 12h30M3 24h30" stroke="#54493E" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 2" />
+              <path d="M7 29V11h14v8h8v10" stroke="#D4A24C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="7" cy="11" r="1.6" fill="#F3ECE0" />
+              <circle cx="21" cy="11" r="1.6" fill="#F3ECE0" />
+              <circle cx="21" cy="19" r="1.6" fill="#F3ECE0" />
+              <circle cx="29" cy="19" r="1.6" fill="#F3ECE0" />
+              <circle cx="16" cy="20" r="4" fill="#D96B27" />
+              <circle cx="16" cy="20" r="2.2" fill="#D4A24C" />
+              <circle cx="16" cy="20" r="1.0" fill="#F3ECE0" />
+              <path d="M16 14v-2M16 26v2M10 20H8M22 20h2" stroke="#E3B664" stroke-width="1.2" stroke-linecap="round" opacity="0.8" />
             </svg>
           </div>
           <div>
@@ -239,7 +246,7 @@
 
           <h3>Step 3: Rapid Hybrid Walling</h3>
           <ul>
-            <li><strong>For High-Contrast B&amp;W Dungeon Maps (Dyson Logos, Dungeon Scrawl):</strong> Click <em>"Auto-Trace Walls"</em>. Edge contours are extracted in under 200 milliseconds and simplified with Douglas-Peucker algorithms to prevent Foundry WebGL lag.</li>
+            <li><strong>For High-Contrast B&amp;W Dungeon Maps (Dyson Logos, Dungeon Scrawl):</strong> Click <em>"Auto-Trace Walls"</em>. Edge contours are extracted in under 200 milliseconds and simplified with smart corner simplification to prevent Foundry WebGL lag.</li>
             <li><strong>For Full-Color Patreon Maps (CzePeku, Neutral Party):</strong> Use the <em>"Room Flood-Fill"</em> tool. Click any room floor to automatically detect the bounding walls around rugs, tables, and clutter.</li>
             <li><strong>Doors &amp; Windows:</strong> Click any wall segment to toggle it into an openable door or transparent glass window.</li>
           </ul>
@@ -276,7 +283,7 @@
           <h2>4. Frequently Asked Questions (FAQ)</h2>
           <h3>Does GridWallVTT upload my battlemaps to a server?</h3>
           <p>
-            <strong>Never.</strong> GridWallVTT enforces a strict Content Security Policy (<code>connect-src 'none'</code>) that prevents the browser from sending network requests or uploading files. All pixel processing, edge detection, and exports happen in your local device's memory.
+            <strong>Never.</strong> GridWallVTT runs entirely offline in your browser, completely isolated so it cannot send network requests or upload files. All pixel processing, edge detection, and exports happen in your local device's memory.
           </p>
 
           <h3>Which Virtual Tabletops are supported?</h3>

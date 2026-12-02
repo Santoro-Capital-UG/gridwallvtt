@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" fill="none" aria-label="GridWallVTT Cartographer's Workbench Banner">
+  <defs>
+    <!-- Background Vignette -->
+    <radialGradient id="heroVignette" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#1B1815" />
+      <stop offset="60%" stop-color="#12100E" />
+      <stop offset="100%" stop-color="#0A0807" />
+    </radialGradient>
+
+    <!-- Torch Fire Light Core -->
+    <radialGradient id="torchCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF5E0" stop-opacity="1" />
+      <stop offset="25%" stop-color="#FCD34D" stop-opacity="0.9" />
+      <stop offset="55%" stop-color="#D96B27" stop-opacity="0.65" />
+      <stop offset="85%" stop-color="#B45309" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#12100E" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Brass Gradient -->
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5D280" />
+      <stop offset="50%" stop-color="#D4A24C" />
+      <stop offset="100%" stop-color="#9E6F22" />
+    </linearGradient>
+
+    <!-- Wall Glow Filter -->
+    <filter id="wallGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="0" stdDeviation="1.5" flood-color="#D4A24C" flood-opacity="0.4" />
+    </filter>
+
+    <!-- Wall Pattern Hatches -->
+    <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#362F28" stroke-width="1.2" />
+    </pattern>
+  </defs>
+
+  <!-- Base Slate Canvas -->
+  <rect width="640" height="240" rx="10" fill="url(#heroVignette)" />
+
+  <!-- Outer Antique Bronze Drafting Border -->
+  <rect x="3" y="3" width="634" height="234" rx="8" stroke="#362F28" stroke-width="1.5" />
+  <rect x="6" y="6" width="628" height="228" rx="6" stroke="#241E19" stroke-width="0.8" />
+
+  <!-- Corner Flourish Brackets -->
+  <path d="M12 24V12h12M628 24V12h-12M12 216v12h12M628 216v12h-12" stroke="#D4A24C" stroke-width="1.5" stroke-linecap="round" />
+
+  <!-- Tactical Coordinate Grid Overlay (70px spacing) -->
+  <g stroke="#26201A" stroke-width="0.8" stroke-dasharray="3 3">
+    <line x1="40" y1="10" x2="40" y2="230" />
+    <line x1="110" y1="10" x2="110" y2="230" />
+    <line x1="180" y1="10" x2="180" y2="230" />
+    <line x1="250" y1="10" x2="250" y2="230" />
+    <line x1="320" y1="10" x2="320" y2="230" />
+    <line x1="390" y1="10" x2="390" y2="230" />
+    <line x1="460" y1="10" x2="460" y2="230" />
+    <line x1="530" y1="10" x2="530" y2="230" />
+    <line x1="600" y1="10" x2="600" y2="230" />
+
+    <line x1="10" y1="45" x2="630" y2="45" />
+    <line x1="10" y1="115" x2="630" y2="115" />
+    <line x1="10" y1="185" x2="630" y2="185" />
+  </g>
+
+  <!-- Dungeon Solid Rock / Cross-Hatched Masonry Regions -->
+  <path d="M40 45H180V115H110V185H40Z" fill="url(#hatch)" stroke="#362F28" stroke-width="1.2" opacity="0.6" />
+  <path d="M460 45H600V185H530V115H460Z" fill="url(#hatch)" stroke="#362F28" stroke-width="1.2" opacity="0.6" />
+
+  <!-- Real-Time Raycast Torch Visibility Polygon (Illuminated Chamber) -->
+  <polygon points="180,45 460,45 460,115 530,115 530,185 180,185" fill="url(#torchCore)" />
+  <!-- Realistic Pillar Occlusion Shadows extending outward away from torch (320,115) -->
+  <polygon points="238,98 180,74 180,132 238,122" fill="#12100E" fill-opacity="0.88" />
+  <polygon points="402,98 460,74 460,132 402,122" fill="#12100E" fill-opacity="0.88" />
+
+  <!-- Fortified Vector Dungeon Walls (Golden Brass Hairlines with Wall Caps) -->
+  <g filter="url(#wallGlow)">
+    <!-- North Wall System -->
+    <path d="M180 45h280" stroke="#D4A24C" stroke-width="3" stroke-linecap="round" />
+    <!-- East Corridors -->
+    <path d="M460 45v70h70v70" stroke="#D4A24C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- South Chamber Bounds -->
+    <path d="M530 185H180" stroke="#D4A24C" stroke-width="3" stroke-linecap="round" />
+    <!-- West Corridors -->
+    <path d="M180 185v-70h-70V45" stroke="#D4A24C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Interior Pillars blocking line of sight -->
+    <rect x="238" y="98" width="24" height="24" rx="3" fill="#1B1815" stroke="#D4A24C" stroke-width="2" />
+    <rect x="378" y="98" width="24" height="24" rx="3" fill="#1B1815" stroke="#D4A24C" stroke-width="2" />
+
+    <!-- Door Portals (Azure Cyan & Closed Timber Brass) -->
+    <!-- North Door (Open) -->
+    <line x1="305" y1="45" x2="335" y2="45" stroke="#4A8AB7" stroke-width="3" stroke-dasharray="4 3" />
+    <circle cx="305" cy="45" r="2.5" fill="#4A8AB7" />
+    <circle cx="335" cy="45" r="2.5" fill="#4A8AB7" />
+    
+    <!-- South Door (Closed Timber) -->
+    <line x1="305" y1="185" x2="335" y2="185" stroke="#D96B27" stroke-width="3.5" />
+    <circle cx="305" cy="185" r="2.5" fill="#F3ECE0" />
+    <circle cx="335" cy="185" r="2.5" fill="#F3ECE0" />
+  </g>
+
+  <!-- Vector Wall Vertices (Douglas-Peucker Reduced Points) -->
+  <g fill="#F3ECE0">
+    <circle cx="180" cy="45" r="3" />
+    <circle cx="460" cy="45" r="3" />
+    <circle cx="460" cy="115" r="3" />
+    <circle cx="530" cy="115" r="3" />
+    <circle cx="530" cy="185" r="3" />
+    <circle cx="180" cy="185" r="3" />
+    <circle cx="180" cy="115" r="3" />
+    <circle cx="110" cy="115" r="3" />
+    <circle cx="110" cy="45" r="3" />
+  </g>
+
+  <!-- The Active 60fps Raycast Torch Token at Center -->
+  <g transform="translate(320, 115)">
+    <!-- Torch Outer Amber Corona -->
+    <circle cx="0" cy="0" r="18" fill="#D96B27" fill-opacity="0.35" />
+    <!-- Dynamic Line-of-Sight Rays -->
+    <path d="M0 -30V-18M0 30V18M-30 0h12M30 0h-12M-21 -21l8 8M21 21l-8-8M-21 21l8 -8M21 -21l-8 8" stroke="#F5D280" stroke-width="1.2" stroke-linecap="round" opacity="0.75" />
+    <!-- Brass Token Base -->
+    <circle cx="0" cy="0" r="10" fill="#1B1815" stroke="url(#brassGrad)" stroke-width="2" />
+    <!-- Flame Core -->
+    <circle cx="0" cy="0" r="5" fill="#D96B27" />
+    <circle cx="0" cy="0" r="2.2" fill="#FFF5E0" />
+  </g>
+
+  <!-- Precision Cartographer Calipers / Compass (Left Decorative Element) -->
+  <g transform="translate(75, 125)">
+    <!-- Pivot Hinge -->
+    <circle cx="0" cy="-40" r="6" fill="#1B1815" stroke="#D4A24C" stroke-width="2" />
+    <circle cx="0" cy="-40" r="2" fill="#D4A24C" />
+    <!-- Left Leg spanning to grid intersection -->
+    <line x1="-3" y1="-36" x2="-35" y2="45" stroke="url(#brassGrad)" stroke-width="2.5" stroke-linecap="round" />
+    <!-- Right Leg spanning to grid intersection -->
+    <line x1="3" y1="-36" x2="35" y2="45" stroke="url(#brassGrad)" stroke-width="2.5" stroke-linecap="round" />
+    <!-- Needle Points -->
+    <circle cx="-35" cy="45" r="1.8" fill="#F3ECE0" />
+    <circle cx="35" cy="45" r="1.8" fill="#F3ECE0" />
+    <!-- Caliper Arc Scale -->
+    <path d="M-20 8 A25 25 0 0 1 20 8" stroke="#54493E" stroke-width="1.5" fill="none" />
+    <circle cx="0" cy="8" r="2.5" fill="#D4A24C" />
+  </g>
+
+  <!-- Cartographer Typography & Calibration Pills -->
+  <g font-family="Palatino, Georgia, serif">
+    <!-- Top Emblem Title -->
+    <text x="320" y="26" text-anchor="middle" fill="#F3ECE0" font-size="12" font-weight="bold" letter-spacing="0.1em">BATTLEMAP CARTOGRAPHER'S WORKBENCH</text>
+  </g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#ACA192">
+    <!-- Top-left Metric Pill -->
+    <rect x="18" y="14" width="108" height="18" rx="4" fill="#1B1815" stroke="#362F28" stroke-width="0.8" />
+    <circle cx="27" cy="23" r="3" fill="#3E8E6E" />
+    <text x="36" y="26" fill="#F3ECE0">GRID: 70.0 px</text>
+
+    <!-- Top-right Metric Pill -->
+    <rect x="502" y="14" width="120" height="18" rx="4" fill="#1B1815" stroke="#362F28" stroke-width="0.8" />
+    <circle cx="512" cy="23" r="3" fill="#D96B27" />
+    <text x="521" y="26" fill="#F3ECE0">LOS: 60 FPS RAY</text>
+
+    <!-- Bottom Left Readout -->
+    <rect x="18" y="208" width="125" height="18" rx="4" fill="#1B1815" stroke="#362F28" stroke-width="0.8" />
+    <text x="26" y="220" fill="#ACA192">DRIFT: 0.00 px / cell</text>
+
+    <!-- Bottom Right Readout -->
+    <rect x="492" y="208" width="130" height="18" rx="4" fill="#1B1815" stroke="#362F28" stroke-width="0.8" />
+    <text x="500" y="220" fill="#ACA192">EXPORT: .dd2vtt + v13</text>
+  </g>
+</svg>

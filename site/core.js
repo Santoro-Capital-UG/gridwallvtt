@@ -533,6 +533,14 @@ export function extractMarchingSquaresContours(mask, gw, gh, step = 1, borderPad
   return contours;
 }
 
+function polygonEnclosedArea(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    a += pts[i].x * pts[i + 1].y - pts[i + 1].x * pts[i].y;
+  }
+  return Math.abs(a) * 0.5;
+}
+
 /**
  * 1-Click Auto-Wall Contour Detector for high-contrast B&W / Dungeon / PDF floorplans.
  * Strips thin gridlines/hatching via morphological opening, traces exact wall boundaries
@@ -547,6 +555,7 @@ export function autoDetectWallsFromRGBA(
     simplifyEpsilon = 6.5,
     openingRadius = 1,
     minLoopPerimeter = 48,
+    minLoopArea = 700,
     minSegmentLength = 12,
     snapRadius = 6.0,
     sampleStep = 2,
@@ -617,6 +626,7 @@ export function autoDetectWallsFromRGBA(
   for (const contour of contours) {
     const perimeter = polylineLength(contour);
     if (perimeter < minLoopPerimeter) continue;
+    if (minLoopArea > 0 && polygonEnclosedArea(contour) < minLoopArea) continue;
 
     validContours++;
     rawVertexCount += contour.length;
