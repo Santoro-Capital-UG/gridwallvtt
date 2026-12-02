@@ -22,6 +22,24 @@ const STORAGE_LICENSE_KEY = 'gridwallvtt_pro_key_v1';
 const STORAGE_THEME_KEY = 'gridwallvtt_theme_v1';
 export const GUMROAD_PRO_URL = 'https://santorocapital.gumroad.com/l/gridwallvtt-pro';
 
+const LIGHT_PRESETS = Object.freeze({
+  '#F5A623': { name: 'Campfire Amber', hex: '#F5A623', rgb: [245, 166, 35], core: '#FFF3D1' },
+  '#58A6FF': { name: 'Arcane Sapphire', hex: '#58A6FF', rgb: [88, 166, 255], core: '#E4F2FF' },
+  '#3FB984': { name: 'Eldritch Emerald', hex: '#3FB984', rgb: [63, 185, 132], core: '#DCFFF0' },
+});
+
+function hexToRgbTuple(hex) {
+  const clean = String(hex || '#F5A623').replace('#', '').trim();
+  if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16),
+    ];
+  }
+  return [245, 166, 35];
+}
+
 // ============================================================================
 // APPLICATION STATE
 // ============================================================================
@@ -29,6 +47,7 @@ export const GUMROAD_PRO_URL = 'https://santorocapital.gumroad.com/l/gridwallvtt
 const state = {
   // Active image bitmap / offscreen working canvas
   mapCanvas: document.createElement('canvas'),
+  fogCanvas: document.createElement('canvas'),
   mapName: 'Sunken Crypt (B&W Dungeon)',
   mapSlug: 'sunken-crypt',
   origByteSize: 0,
@@ -39,18 +58,22 @@ const state = {
   // Grid & calibration state
   ppg: 70,
   cal: { x1: 70, y1: 70, x2: 420, y2: 420, cols: 5, rows: 5, targetPpg: 70 },
+  lastSnappedLabel: '',
   draggingHandle: null, // 'A' | 'B' | 'torch' | 'pan' | null
 
-  // Walls, Portals, Lights & Undo History
+  // Walls, Portals, Lights & Undo/Redo History
   walls: [], // [{ id, a:{x,y}, b:{x,y}, type:'wall'|'door'|'window', doorState:'closed'|'open' }]
-  lights: [], // [{ id, x, y, rangePx, color }]
+  lights: [], // [{ id, x, y, rangePx, color, label? }]
   undoStack: [],
+  redoStack: [],
   activeChainStart: null,
   hoveredWallIdx: -1,
+  doorPulse: null, // { x, y, color, startTs }
 
-  // Live 60fps Raycast Torch
+  // Live 60fps Torch & Dynamic Light State
   torch: { x: 490, y: 245 },
   torchRadiusSquares: 6.0,
+  activeLightColor: '#F5A623',
   showFog: true,
   showGrid: true,
   showWalls: true,
@@ -96,7 +119,9 @@ const els = {
   tierBadge: $('tierBadge'),
 
   btnUndo: $('btnUndo'),
+  btnRedo: $('btnRedo'),
   modeHelp: $('modeHelp'),
+  lightPresetRow: $('lightPresetRow'),
   calCols: $('calCols'),
   calRows: $('calRows'),
   targetPpg: $('targetPpg'),
@@ -105,6 +130,8 @@ const els = {
   webpQuality: $('webpQuality'),
   webpQualityVal: $('webpQualityVal'),
   driftBadge: $('driftBadge'),
+  calibrationReadout: $('calibrationReadout'),
+  calibrationReadoutText: $('calibrationReadoutText'),
   origBytes: $('origBytes'),
   webpBytes: $('webpBytes'),
   savingsPct: $('savingsPct'),
@@ -141,6 +168,9 @@ const els = {
   btnZoomIn: $('btnZoomIn'),
   btnZoomFit: $('btnZoomFit'),
   zoomLabel: $('zoomLabel'),
+  canvasCalPill: $('canvasCalPill'),
+  canvasCalPillText: $('canvasCalPillText'),
+  canvasTorchHint: $('canvasTorchHint'),
   statusText: $('statusText'),
   cursorCoords: $('cursorCoords'),
 
@@ -162,7 +192,7 @@ let renderScheduled = false;
 
 const MODE_DESCRIPTIONS = {
   calibrate:
-    'Drag handles <strong>A</strong> &amp; <strong>B</strong> onto grid intersections spanning multiple squares to eliminate fractional drift.',
+    'Drag brass handles <strong>A</strong> &amp; <strong>B</strong> onto grid intersections spanning multiple squares to eliminate fractional drift.',
   flood:
     'Click any room floor on a full-color map to trace clean perimeter walls around furniture &amp; rugs automatically.',
   draw:
@@ -170,9 +200,9 @@ const MODE_DESCRIPTIONS = {
   portal:
     'Click any wall to cycle <strong>Wall → Closed Door → Open Door → Window</strong>. Shift+Click splits a wall; Right-click deletes it.',
   light:
-    'Click on the map to place a dynamic light source. Right-click near an existing light to remove it.',
+    'Click on the map to place a glowing dynamic light in the selected color preset. Right-click near a light to remove it.',
   torch:
-    'Move or drag the glowing Torch Token across the map to preview real-time Torch & Fog-of-War.',
+    'Drag the glowing Torch Token to test live Fog-of-War, or click any <strong>Door</strong> to swing it open &amp; flood light through corridors.',
 };
 
 // ============================================================================
@@ -185,13 +215,24 @@ async function init() {
   resizeCanvasToViewport();
   window.addEventListener('resize', () => {
     resizeCanvasToViewport();
+    fitMapToViewport();
     scheduleRender();
   });
 
   await restoreSavedLicense();
 
-  // Immediately load Demo 1 (Sunken Crypt B&W Dungeon) so users see an interactive workspace on first paint
-  await loadSampleMap('dungeon', { autoTraceImmediately: true });
+  const params = new URLSearchParams(window.location.search);
+  const demoParam = (params.get('demo') || '').toLowerCase();
+
+  if (demoParam === 'tavern') {
+    await loadSampleMap('tavern', { autoTraceImmediately: false });
+  } else {
+    const isInteractiveShowcase = demoParam === '1' || demoParam === 'true' || demoParam === 'crypt';
+    await loadSampleMap('dungeon', {
+      autoTraceImmediately: true,
+      showcaseDemo: isInteractiveShowcase,
+    });
+  }
 }
 
 function applySavedTheme() {
@@ -242,7 +283,7 @@ function loadImageFromDataUrl(dataUrl) {
   });
 }
 
-async function loadSampleMap(sampleId, { autoTraceImmediately = false } = {}) {
+async function loadSampleMap(sampleId, { autoTraceImmediately = false, showcaseDemo = false } = {}) {
   const sample = SAMPLES[sampleId];
   if (!sample) return;
 
@@ -253,19 +294,69 @@ async function loadSampleMap(sampleId, { autoTraceImmediately = false } = {}) {
     byteSize: sample.byteSize,
     ppg: sample.nominalPpg,
     cal: { ...sample.defaultCalibration },
-    torch: { ...sample.suggestedTorch },
+    torch: showcaseDemo
+      ? { x: 508, y: 245 }
+      : { ...sample.suggestedTorch },
   });
 
   if (autoTraceImmediately && sample.recommendedWorkflow === 'autowall') {
-    runAutoWallDetection();
+    runAutoWallDetection({ recordUndo: false });
+    // Add Sunken Crypt's curated interactive Door (West Corridor) + Window (South Corridor)
+    // Snapped tightly into the exact corner endpoints (281, 138)-(282, 211) so zero light leaks when closed!
+    // Total segments: 36 auto-traced walls + 1 Door + 1 Window = 38 / 40 Free export limit!
+    state.walls.push(
+      {
+        id: 'crypt_door_west',
+        a: { x: 281, y: 138 },
+        b: { x: 282, y: 211 },
+        type: 'door',
+        doorState: showcaseDemo ? 'open' : 'closed',
+      },
+      {
+        id: 'crypt_window_south',
+        a: { x: 559, y: 352 },
+        b: { x: 632, y: 351 },
+        type: 'window',
+        doorState: 'closed',
+      }
+    );
+
+    if (showcaseDemo) {
+      // Showcase (?demo=1): open western doorway + Arcane Sapphire Brazier in eastern Ritual Sanctum
+      state.torchRadiusSquares = 6.5;
+      els.torchRadius.value = '6.5';
+      els.torchRadiusVal.textContent = '6.5 sq';
+      state.lights.push({
+        id: 'crypt_arcane_brazier',
+        x: 785,
+        y: 525,
+        rangePx: Math.round(state.ppg * 4.0),
+        color: '#58A6FF',
+        label: 'Arcane Brazier',
+      });
+    } else {
+      state.torchRadiusSquares = 6.0;
+      els.torchRadius.value = '6';
+      els.torchRadiusVal.textContent = '6.0 sq';
+    }
+
+    state.undoStack = [];
+    state.redoStack = [];
+    updateHistoryButtons();
     setMode('torch');
+    updateAllMetricsUI();
+    scheduleRender();
     setStatus(
-      `Loaded "${sample.name}" with ${state.walls.length} auto-traced vector walls! Drag the Torch Token to test live 60fps Fog-of-War.`
+      showcaseDemo
+        ? `Loaded "${sample.name}" Interactive Showcase — Door OPEN, Window & Eastern Arcane Brazier active! Click doors or drag the Torch.`
+        : `Loaded "${sample.name}" (36 walls, 1 clickable Door, 1 Window). Drag the Torch or click the orange Door to swing it open!`
     );
   } else {
     setMode('calibrate');
+    updateAllMetricsUI();
+    scheduleRender();
     setStatus(
-      `Loaded "${sample.name}" (${sample.nominalPpg}px drifted grid). Click "Snap Grid & Optimize WebP" to snap to exact 70px + shrink size!`
+      `Loaded "${sample.name}" (${sample.nominalPpg}px drift). Click "Snap Grid & Optimize WebP" for exact 70.0px Foundry alignment (0.00px error)!`
     );
   }
 }
@@ -281,10 +372,14 @@ function setActiveMapImage(img, { name, slug, byteSize, ppg, cal, torch }) {
   state.mapSlug = slug || slugify(name);
   state.origByteSize = byteSize || estimateCanvasPngBytes();
   state.ppg = ppg || 70;
+  state.lastSnappedLabel = '';
   state.walls = [];
   state.lights = [];
   state.undoStack = [];
+  state.redoStack = [];
   state.activeChainStart = null;
+  state.doorPulse = null;
+  updateHistoryButtons();
 
   const w = state.mapCanvas.width;
   const h = state.mapCanvas.height;
@@ -515,6 +610,7 @@ function applyGridResample() {
 
   state.mapCanvas = nextCanvas;
   state.ppg = plan.targetPpg;
+  state.lastSnappedLabel = `${plan.srcCellW.toFixed(1)}px drift → ${plan.targetPpg.toFixed(1)}px Foundry exact · 0.00px edge error`;
 
   // Reset calibration handles cleanly onto the newly aligned exact grid
   const spanCols = Math.min(plan.gridCols - 1, Math.max(1, Number(els.calCols.value) || 5));
@@ -537,7 +633,7 @@ function applyGridResample() {
   scheduleRender();
 
   setStatus(
-    `Resampled from ${plan.srcCellW.toFixed(2)}px → exact ${plan.targetPpg}px (${plan.gridCols}×${plan.gridRows} cells, 0.00px drift) · WebP: ${formatBytes(state.webpByteSize)}.`
+    `Snapped ${plan.srcCellW.toFixed(1)}px drift → ${plan.targetPpg.toFixed(1)}px Foundry exact (${plan.gridCols}×${plan.gridRows} cells, 0.00px edge error) · WebP: ${formatBytes(state.webpByteSize)}.`
   );
 }
 
@@ -579,7 +675,7 @@ function getMapRGBA() {
   return { rgba: mctx.getImageData(0, 0, w, h).data, width: w, height: h };
 }
 
-function runAutoWallDetection() {
+function runAutoWallDetection({ recordUndo = true } = {}) {
   if (!state.mapCanvas.width) return;
   const t0 = performance.now();
   const { rgba, width, height } = getMapRGBA();
@@ -591,7 +687,7 @@ function runAutoWallDetection() {
     sampleStep: width * height > 2_000_000 ? 3 : 2,
   });
 
-  pushUndo();
+  if (recordUndo) pushUndo();
   state.walls = res.walls;
   updateAllMetricsUI();
   scheduleRender();
@@ -798,7 +894,7 @@ function fitMapToViewport() {
   const rect = els.viewport.getBoundingClientRect();
   const mw = state.mapCanvas.width || 980;
   const mh = state.mapCanvas.height || 700;
-  const pad = 28;
+  const pad = rect.width < 520 ? 8 : 28;
   const zx = (rect.width - pad * 2) / mw;
   const zy = (rect.height - pad * 2) / mh;
   state.zoom = clamp(Math.min(zx, zy, 1.5), 0.15, 4);
@@ -848,18 +944,27 @@ function render() {
   ctx.translate(state.panX, state.panY);
   ctx.scale(state.zoom, state.zoom);
 
-  // 1. Base battlemap image
+  // 1. Base battlemap image + subtle cartographer brass table frame
   ctx.drawImage(state.mapCanvas, 0, 0);
+
+  // Subtle warm atmospheric room wash so parchment/stone blends seamlessly with obsidian desk
+  ctx.save();
+  ctx.fillStyle = 'rgba(212, 162, 76, 0.035)';
+  ctx.fillRect(0, 0, mw, mh);
+  ctx.restore();
 
   // 2. Grid Overlay (in Calibrate mode, preview exact sub-pixel calibrated grid!)
   if (state.showGrid) {
     drawGridOverlay(mw, mh);
   }
 
-  // 3. Live 60fps 2D-Raycast Fog-of-War Overlay
+  // 3. Live 60fps Multi-Light Fog-of-War Overlay (Torch + Placed Dynamic Lights)
   if (state.showFog) {
     drawLiveRaycastFog(mw, mh);
   }
+
+  // Subtle antique brass drafting frame around battlemap perimeter
+  drawMapBrassFrame(mw, mh);
 
   // 4. Walls, Doors & Windows
   if (state.showWalls) {
@@ -868,6 +973,32 @@ function render() {
 
   // 5. Dynamic Lights
   drawLights();
+
+  // 5b. Smooth radial pulse animation when toggling a Door in Torch Vision mode
+  if (state.doorPulse) {
+    const elapsed = performance.now() - state.doorPulse.startTs;
+    const duration = 260;
+    if (elapsed < duration) {
+      const t = elapsed / duration;
+      const [pr, pg, pb] = hexToRgbTuple(state.doorPulse.color);
+      ctx.save();
+      ctx.strokeStyle = `rgba(${pr}, ${pg}, ${pb}, ${(1 - t) * 0.85})`;
+      ctx.lineWidth = (3.2 * (1 - t * 0.5)) / state.zoom;
+      ctx.beginPath();
+      ctx.arc(
+        state.doorPulse.x,
+        state.doorPulse.y,
+        (10 + t * 34) / state.zoom,
+        0,
+        Math.PI * 2
+      );
+      ctx.stroke();
+      ctx.restore();
+      scheduleRender();
+    } else {
+      state.doorPulse = null;
+    }
+  }
 
   // 6. Active wall chain preview
   if (state.mode === 'draw' && state.activeChainStart) {
@@ -896,6 +1027,29 @@ function render() {
   ctx.restore();
 }
 
+function drawMapBrassFrame(mw, mh) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(212, 162, 76, 0.28)';
+  ctx.lineWidth = 1.5 / state.zoom;
+  ctx.strokeRect(0, 0, mw, mh);
+
+  // Subtle corner brass brackets
+  const tick = 14 / state.zoom;
+  ctx.strokeStyle = 'rgba(212, 162, 76, 0.72)';
+  ctx.lineWidth = 2.2 / state.zoom;
+  ctx.beginPath();
+  // Top-left
+  ctx.moveTo(0, tick); ctx.lineTo(0, 0); ctx.lineTo(tick, 0);
+  // Top-right
+  ctx.moveTo(mw - tick, 0); ctx.lineTo(mw, 0); ctx.lineTo(mw, tick);
+  // Bottom-right
+  ctx.moveTo(mw, mh - tick); ctx.lineTo(mw, mh); ctx.lineTo(mw - tick, mh);
+  // Bottom-left
+  ctx.moveTo(tick, mh); ctx.lineTo(0, mh); ctx.lineTo(0, mh - tick);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawGridOverlay(mw, mh) {
   const plan = state.mode === 'calibrate' ? getActiveResamplePlan() : null;
   const cellW = plan ? plan.srcCellW : state.ppg;
@@ -905,7 +1059,7 @@ function drawGridOverlay(mw, mh) {
 
   ctx.save();
   ctx.strokeStyle =
-    state.mode === 'calibrate' ? 'rgba(212, 162, 76, 0.45)' : 'rgba(243, 236, 224, 0.18)';
+    state.mode === 'calibrate' ? 'rgba(212, 162, 76, 0.48)' : 'rgba(243, 236, 224, 0.16)';
   ctx.lineWidth = 1 / state.zoom;
   ctx.beginPath();
   for (let x = ox; x <= mw + 0.5; x += cellW) {
@@ -920,55 +1074,145 @@ function drawGridOverlay(mw, mh) {
   ctx.restore();
 }
 
+function tracePolyPath(targetCtx, poly) {
+  targetCtx.beginPath();
+  targetCtx.moveTo(poly[0].x, poly[0].y);
+  for (let i = 1; i < poly.length; i++) {
+    targetCtx.lineTo(poly[i].x, poly[i].y);
+  }
+  targetCtx.closePath();
+}
+
 function drawLiveRaycastFog(mw, mh) {
-  const radiusPx = state.torchRadiusSquares * state.ppg;
-  const poly = computeVisibilityPolygon(state.torch, state.walls, {
-    radius: radiusPx,
+  const bounds = { width: mw, height: mh };
+  const torchRadiusPx = state.torchRadiusSquares * state.ppg;
+  const torchPoly = computeVisibilityPolygon(state.torch, state.walls, {
+    radius: torchRadiusPx,
     circleSteps: 64,
-    bounds: { width: mw, height: mh },
+    bounds,
   });
 
-  if (poly.length < 3) return;
-
-  // Dark Fog-of-War everywhere OUTSIDE the exact raycast visibility polygon using evenodd clip!
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, mw, mh);
-  ctx.moveTo(poly[0].x, poly[0].y);
-  for (let i = 1; i < poly.length; i++) {
-    ctx.lineTo(poly[i].x, poly[i].y);
+  // Compute visibility polygons for all placed dynamic lights too
+  const lightEntries = [];
+  for (const l of state.lights) {
+    const rPx = l.rangePx || state.ppg * 4;
+    const poly = computeVisibilityPolygon({ x: l.x, y: l.y }, state.walls, {
+      radius: rPx,
+      circleSteps: 48,
+      bounds,
+    });
+    if (poly.length >= 3) {
+      lightEntries.push({ light: l, rPx, poly });
+    }
   }
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(5, 8, 16, 0.74)';
-  ctx.fill('evenodd');
 
-  // Subtle warm radial torch glow inside visibility polygon
-  ctx.beginPath();
-  ctx.moveTo(poly[0].x, poly[0].y);
-  for (let i = 1; i < poly.length; i++) {
-    ctx.lineTo(poly[i].x, poly[i].y);
+  // Ensure offscreen fog canvas matches map dimensions
+  if (state.fogCanvas.width !== mw || state.fogCanvas.height !== mh) {
+    state.fogCanvas.width = mw;
+    state.fogCanvas.height = mh;
   }
-  ctx.closePath();
-  ctx.clip();
-  const grad = ctx.createRadialGradient(
-    state.torch.x,
-    state.torch.y,
-    8,
-    state.torch.x,
-    state.torch.y,
-    radiusPx
-  );
-  grad.addColorStop(0, 'rgba(255, 200, 100, 0.24)');
-  grad.addColorStop(0.55, 'rgba(255, 168, 76, 0.08)');
-  grad.addColorStop(1, 'rgba(0, 0, 0, 0.32)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(state.torch.x - radiusPx, state.torch.y - radiusPx, radiusPx * 2, radiusPx * 2);
-  ctx.restore();
+  const fctx = state.fogCanvas.getContext('2d');
+  fctx.clearRect(0, 0, mw, mh);
+
+  // 1. Warm Obsidian Fog-of-War base (unified with #12100E workbench palette, subtle ambient visibility)
+  fctx.globalCompositeOperation = 'source-over';
+  fctx.fillStyle = 'rgba(13, 10, 8, 0.74)';
+  fctx.fillRect(0, 0, mw, mh);
+
+  // 2. Carve out crisp wall-occluded visibility polygons with smooth radial falloff
+  fctx.globalCompositeOperation = 'destination-out';
+
+  if (torchPoly.length >= 3) {
+    fctx.save();
+    tracePolyPath(fctx, torchPoly);
+    fctx.clip();
+    const carveGrad = fctx.createRadialGradient(
+      state.torch.x,
+      state.torch.y,
+      6,
+      state.torch.x,
+      state.torch.y,
+      torchRadiusPx
+    );
+    carveGrad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+    carveGrad.addColorStop(0.72, 'rgba(0, 0, 0, 0.92)');
+    carveGrad.addColorStop(0.92, 'rgba(0, 0, 0, 0.45)');
+    carveGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    fctx.fillStyle = carveGrad;
+    fctx.fillRect(
+      state.torch.x - torchRadiusPx,
+      state.torch.y - torchRadiusPx,
+      torchRadiusPx * 2,
+      torchRadiusPx * 2
+    );
+    fctx.restore();
+  }
+
+  for (const entry of lightEntries) {
+    const { light, rPx, poly } = entry;
+    fctx.save();
+    tracePolyPath(fctx, poly);
+    fctx.clip();
+    const lCarve = fctx.createRadialGradient(light.x, light.y, 4, light.x, light.y, rPx);
+    lCarve.addColorStop(0, 'rgba(0, 0, 0, 0.96)');
+    lCarve.addColorStop(0.62, 'rgba(0, 0, 0, 0.78)');
+    lCarve.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    fctx.fillStyle = lCarve;
+    fctx.fillRect(light.x - rPx, light.y - rPx, rPx * 2, rPx * 2);
+    fctx.restore();
+  }
+
+  fctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(state.fogCanvas, 0, 0);
+
+  // 3. Paint atmospheric colored light washes clipped accurately to each visibility polygon
+  if (torchPoly.length >= 3) {
+    const [tr, tg, tb] = hexToRgbTuple(state.activeLightColor);
+    ctx.save();
+    tracePolyPath(ctx, torchPoly);
+    ctx.clip();
+    const grad = ctx.createRadialGradient(
+      state.torch.x,
+      state.torch.y,
+      6,
+      state.torch.x,
+      state.torch.y,
+      torchRadiusPx
+    );
+    grad.addColorStop(0, `rgba(${tr}, ${tg}, ${tb}, 0.28)`);
+    grad.addColorStop(0.45, `rgba(${tr}, ${tg}, ${tb}, 0.12)`);
+    grad.addColorStop(0.85, `rgba(${tr}, ${tg}, ${tb}, 0.03)`);
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0.14)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(
+      state.torch.x - torchRadiusPx,
+      state.torch.y - torchRadiusPx,
+      torchRadiusPx * 2,
+      torchRadiusPx * 2
+    );
+    ctx.restore();
+  }
+
+  for (const entry of lightEntries) {
+    const { light, rPx, poly } = entry;
+    const [lr, lg, lb] = hexToRgbTuple(light.color || '#F5A623');
+    ctx.save();
+    tracePolyPath(ctx, poly);
+    ctx.clip();
+    const lGrad = ctx.createRadialGradient(light.x, light.y, 4, light.x, light.y, rPx);
+    lGrad.addColorStop(0, `rgba(${lr}, ${lg}, ${lb}, 0.38)`);
+    lGrad.addColorStop(0.42, `rgba(${lr}, ${lg}, ${lb}, 0.18)`);
+    lGrad.addColorStop(0.82, `rgba(${lr}, ${lg}, ${lb}, 0.05)`);
+    lGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = lGrad;
+    ctx.fillRect(light.x - rPx, light.y - rPx, rPx * 2, rPx * 2);
+    ctx.restore();
+  }
 }
 
 function drawWallsAndPortals() {
   const lw = Math.max(2.2, 2.8 / state.zoom);
-  const dotR = Math.max(2.6, 3.2 / state.zoom);
+  const dotR = Math.max(2.4, 3.0 / state.zoom);
 
   for (let i = 0; i < state.walls.length; i++) {
     const w = state.walls[i];
@@ -976,67 +1220,211 @@ function drawWallsAndPortals() {
 
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.lineWidth = isHover ? lw * 1.85 : lw;
 
     if (w.type === 'door') {
-      ctx.strokeStyle = w.doorState === 'open' ? '#3E8E6E' : '#D96B27';
-      if (w.doorState === 'open') {
-        ctx.setLineDash([7 / state.zoom, 5 / state.zoom]);
-      }
-    } else if (w.type === 'window') {
-      ctx.strokeStyle = '#4A8AB7';
-      ctx.setLineDash([4 / state.zoom, 4 / state.zoom]);
-    } else {
-      ctx.strokeStyle = isHover ? '#FFF5E0' : '#D4A24C';
-    }
-
-    ctx.beginPath();
-    ctx.moveTo(w.a.x, w.a.y);
-    ctx.lineTo(w.b.x, w.b.y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Endpoints
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(w.a.x, w.a.y, dotR * 0.75, 0, Math.PI * 2);
-    ctx.arc(w.b.x, w.b.y, dotR * 0.75, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Door / Window midpoint badge
-    if (w.type === 'door' || w.type === 'window') {
+      const isOpen = w.doorState === 'open';
+      const doorColor = isOpen ? '#3FB984' : '#E57A35';
       const mx = (w.a.x + w.b.x) * 0.5;
       const my = (w.a.y + w.b.y) * 0.5;
-      ctx.fillStyle = w.type === 'window' ? '#4A8AB7' : w.doorState === 'open' ? '#3E8E6E' : '#D96B27';
+
+      // Subtle glow halo behind door so players spot clickable doors immediately
+      ctx.strokeStyle = isOpen ? 'rgba(63, 185, 132, 0.34)' : 'rgba(229, 122, 53, 0.42)';
+      ctx.lineWidth = (isHover ? lw * 3.6 : lw * 2.5);
       ctx.beginPath();
-      ctx.arc(mx, my, 6 / state.zoom, 0, Math.PI * 2);
+      ctx.moveTo(w.a.x, w.a.y);
+      ctx.lineTo(w.b.x, w.b.y);
+      ctx.stroke();
+
+      // Main door line (solid thick bar when closed, dashed threshold + swing arc when open)
+      ctx.strokeStyle = isHover ? '#FFF5E0' : doorColor;
+      ctx.lineWidth = isHover ? lw * 1.9 : lw * 1.45;
+      if (isOpen) {
+        ctx.setLineDash([6 / state.zoom, 5 / state.zoom]);
+      }
+      ctx.beginPath();
+      ctx.moveTo(w.a.x, w.a.y);
+      ctx.lineTo(w.b.x, w.b.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Architectural open-door swing leaf & quarter-circle arc when OPEN
+      if (isOpen) {
+        const dx = w.b.x - w.a.x;
+        const dy = w.b.y - w.a.y;
+        const segLen = Math.hypot(dx, dy);
+        if (segLen > 12) {
+          const leafLen = Math.min(segLen * 0.72, state.ppg * 0.72);
+          const baseAng = Math.atan2(dy, dx);
+          const openAng = baseAng - Math.PI * 0.42;
+          ctx.strokeStyle = 'rgba(63, 185, 132, 0.78)';
+          ctx.lineWidth = 1.6 / state.zoom;
+          ctx.beginPath();
+          ctx.moveTo(w.a.x, w.a.y);
+          ctx.lineTo(w.a.x + Math.cos(openAng) * leafLen, w.a.y + Math.sin(openAng) * leafLen);
+          ctx.stroke();
+
+          ctx.setLineDash([3 / state.zoom, 3 / state.zoom]);
+          ctx.strokeStyle = 'rgba(63, 185, 132, 0.48)';
+          ctx.beginPath();
+          ctx.arc(w.a.x, w.a.y, leafLen, openAng, baseAng);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      // Endpoints (hinge rivets)
+      ctx.fillStyle = '#F3ECE0';
+      ctx.beginPath();
+      ctx.arc(w.a.x, w.a.y, dotR * 0.8, 0, Math.PI * 2);
+      ctx.arc(w.b.x, w.b.y, dotR * 0.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#ffffff';
+
+      // Interactive Door Handle Emblem at midpoint
+      const knobR = (isHover ? 7.8 : 6.4) / state.zoom;
+      ctx.fillStyle = doorColor;
+      ctx.beginPath();
+      ctx.arc(mx, my, knobR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFF8EE';
+      ctx.lineWidth = 1.6 / state.zoom;
+      ctx.stroke();
+      ctx.fillStyle = '#14100B';
+      ctx.beginPath();
+      ctx.arc(mx, my, knobR * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Interactive hover tooltip pill above door
+      if (isHover && (state.mode === 'torch' || state.mode === 'portal')) {
+        const tip = isOpen ? 'Door Open · Click to Close' : 'Door Closed · Click to Open';
+        drawCanvasBadge(mx, my - 18 / state.zoom, tip, doorColor);
+      }
+    } else if (w.type === 'window') {
+      const mx = (w.a.x + w.b.x) * 0.5;
+      const my = (w.a.y + w.b.y) * 0.5;
+
+      // Arcane sapphire glass aura
+      ctx.strokeStyle = 'rgba(88, 166, 255, 0.34)';
+      ctx.lineWidth = lw * 2.5;
+      ctx.beginPath();
+      ctx.moveTo(w.a.x, w.a.y);
+      ctx.lineTo(w.b.x, w.b.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = isHover ? '#E4F2FF' : '#58A6FF';
+      ctx.lineWidth = isHover ? lw * 1.85 : lw * 1.3;
+      ctx.setLineDash([5 / state.zoom, 4 / state.zoom]);
+      ctx.beginPath();
+      ctx.moveTo(w.a.x, w.a.y);
+      ctx.lineTo(w.b.x, w.b.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Endpoints
+      ctx.fillStyle = '#E4F2FF';
+      ctx.beginPath();
+      ctx.arc(w.a.x, w.a.y, dotR * 0.75, 0, Math.PI * 2);
+      ctx.arc(w.b.x, w.b.y, dotR * 0.75, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Diamond glass pane emblem at midpoint
+      const dr = 5.8 / state.zoom;
+      ctx.fillStyle = '#58A6FF';
+      ctx.beginPath();
+      ctx.moveTo(mx, my - dr);
+      ctx.lineTo(mx + dr, my);
+      ctx.lineTo(mx, my + dr);
+      ctx.lineTo(mx - dr, my);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 1.4 / state.zoom;
       ctx.stroke();
+    } else {
+      // Standard Solid Vector Wall
+      ctx.lineWidth = isHover ? lw * 1.85 : lw;
+      ctx.strokeStyle = isHover ? '#FFF5E0' : '#D4A24C';
+      ctx.beginPath();
+      ctx.moveTo(w.a.x, w.a.y);
+      ctx.lineTo(w.b.x, w.b.y);
+      ctx.stroke();
+
+      // Endpoints
+      ctx.fillStyle = '#F3ECE0';
+      ctx.beginPath();
+      ctx.arc(w.a.x, w.a.y, dotR * 0.72, 0, Math.PI * 2);
+      ctx.arc(w.b.x, w.b.y, dotR * 0.72, 0, Math.PI * 2);
+      ctx.fill();
     }
+
     ctx.restore();
   }
 }
 
+function drawCanvasBadge(x, y, text, accentHex) {
+  ctx.save();
+  const fs = 10.5 / state.zoom;
+  ctx.font = `700 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const padX = 7 / state.zoom;
+  const padY = 4 / state.zoom;
+  const bw = tw + padX * 2;
+  const bh = fs + padY * 2;
+  const bx = x - bw * 0.5;
+  const by = y - bh * 0.5;
+
+  ctx.fillStyle = 'rgba(18, 16, 14, 0.92)';
+  ctx.strokeStyle = accentHex;
+  ctx.lineWidth = 1.2 / state.zoom;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 4 / state.zoom);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#F3ECE0';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + 0.5 / state.zoom);
+  ctx.restore();
+}
+
 function drawLights() {
   for (const l of state.lights) {
+    const col = l.color || '#F5A623';
+    const [r, g, b] = hexToRgbTuple(col);
+    const coreColor = LIGHT_PRESETS[col.toUpperCase()]?.core || '#FFF8E6';
+    const showRangeStrong = state.mode === 'light';
+
     ctx.save();
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
-    ctx.lineWidth = 1.4 / state.zoom;
+    // Subtle dashed radius indicator
+    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${showRangeStrong ? 0.5 : 0.18})`;
+    ctx.lineWidth = (showRangeStrong ? 1.5 : 1.0) / state.zoom;
     ctx.setLineDash([5 / state.zoom, 5 / state.zoom]);
     ctx.beginPath();
     ctx.arc(l.x, l.y, l.rangePx || state.ppg * 4, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#fbbf24';
+    // Outer luminous glow orb
+    const orbR = 7.5 / state.zoom;
+    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.28)`;
     ctx.beginPath();
-    ctx.arc(l.x, l.y, 6.5 / state.zoom, 0, Math.PI * 2);
+    ctx.arc(l.x, l.y, orbR * 2.1, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#111827';
-    ctx.lineWidth = 1.5 / state.zoom;
+
+    // Brazier / Lantern crystal center
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(l.x, l.y, orbR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.6 / state.zoom;
     ctx.stroke();
+
+    ctx.fillStyle = coreColor;
+    ctx.beginPath();
+    ctx.arc(l.x, l.y, orbR * 0.44, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.restore();
   }
 }
@@ -1073,23 +1461,41 @@ function drawCalibrationHandles() {
 
 function drawTorchToken() {
   const r = 11 / state.zoom;
+  const preset = LIGHT_PRESETS[state.activeLightColor.toUpperCase()] || LIGHT_PRESETS['#F5A623'];
+  const [cr, cg, cb] = preset.rgb;
+
   ctx.save();
-  ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+  // Outer candle/arcane halo
+  ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, 0.28)`;
   ctx.beginPath();
-  ctx.arc(state.torch.x, state.torch.y, r * 1.7, 0, Math.PI * 2);
+  ctx.arc(state.torch.x, state.torch.y, r * 1.85, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#f59e0b';
+  // Four crisp compass-star light ticks matching GridWallVTT emblem
+  ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, 0.72)`;
+  ctx.lineWidth = 1.6 / state.zoom;
+  ctx.lineCap = 'round';
+  const r1 = r * 1.28;
+  const r2 = r * 1.75;
+  ctx.beginPath();
+  ctx.moveTo(state.torch.x, state.torch.y - r1); ctx.lineTo(state.torch.x, state.torch.y - r2);
+  ctx.moveTo(state.torch.x, state.torch.y + r1); ctx.lineTo(state.torch.x, state.torch.y + r2);
+  ctx.moveTo(state.torch.x - r1, state.torch.y); ctx.lineTo(state.torch.x - r2, state.torch.y);
+  ctx.moveTo(state.torch.x + r1, state.torch.y); ctx.lineTo(state.torch.x + r2, state.torch.y);
+  ctx.stroke();
+
+  // Core flame sphere
+  ctx.fillStyle = preset.hex;
   ctx.beginPath();
   ctx.arc(state.torch.x, state.torch.y, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#ffffff';
+  ctx.strokeStyle = '#FFFFFF';
   ctx.lineWidth = 2 / state.zoom;
   ctx.stroke();
 
-  ctx.fillStyle = '#fef3c7';
+  ctx.fillStyle = preset.core;
   ctx.beginPath();
-  ctx.arc(state.torch.x, state.torch.y, r * 0.42, 0, Math.PI * 2);
+  ctx.arc(state.torch.x, state.torch.y, r * 0.44, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -1110,6 +1516,48 @@ function findNearestWallIndex(pt, maxDistPx = 12) {
     }
   }
   return bestIdx;
+}
+
+function findNearestDoorIndex(pt, maxDistPx = 18) {
+  const thresh = maxDistPx / state.zoom;
+  let bestIdx = -1;
+  let bestDist = thresh;
+  for (let i = 0; i < state.walls.length; i++) {
+    const w = state.walls[i];
+    if (w.type !== 'door') continue;
+    const dSeg = pointToSegmentDist(pt, w.a, w.b);
+    const mx = (w.a.x + w.b.x) * 0.5;
+    const my = (w.a.y + w.b.y) * 0.5;
+    const dMid = Math.hypot(pt.x - mx, pt.y - my);
+    const d = Math.min(dSeg, dMid);
+    if (d < bestDist) {
+      bestDist = d;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
+function toggleDoorAtIndex(idx) {
+  const d = state.walls[idx];
+  if (!d || d.type !== 'door') return;
+  pushUndo();
+  d.doorState = d.doorState === 'open' ? 'closed' : 'open';
+  const mx = (d.a.x + d.b.x) * 0.5;
+  const my = (d.a.y + d.b.y) * 0.5;
+  state.doorPulse = {
+    x: mx,
+    y: my,
+    color: d.doorState === 'open' ? '#3FB984' : '#E57A35',
+    startTs: performance.now(),
+  };
+  updateAllMetricsUI();
+  scheduleRender();
+  setStatus(
+    d.doorState === 'open'
+      ? '🚪 Door swung OPEN — live torchlight floods through the corridor!'
+      : '🚪 Door CLOSED — corridor line-of-sight sealed.'
+  );
 }
 
 function handleCanvasPointerDown(e) {
@@ -1177,6 +1625,11 @@ function handleCanvasPointerDown(e) {
   }
 
   if (state.mode === 'torch') {
+    const doorIdx = findNearestDoorIndex(pt, 18);
+    if (doorIdx >= 0) {
+      toggleDoorAtIndex(doorIdx);
+      return;
+    }
     state.torch = clampToMap(pt);
     state.draggingHandle = 'torch';
     scheduleRender();
@@ -1249,17 +1702,19 @@ function handleCanvasPointerDown(e) {
 
   if (state.mode === 'light') {
     const p = clampToMap(snapMapPoint(pt));
+    const preset = LIGHT_PRESETS[state.activeLightColor.toUpperCase()] || LIGHT_PRESETS['#F5A623'];
     pushUndo();
     state.lights.push({
       id: `l_${Date.now()}_${state.lights.length}`,
       x: p.x,
       y: p.y,
       rangePx: Math.round(state.ppg * 4),
-      color: '#ffc87a',
+      color: preset.hex,
+      label: preset.name,
     });
     updateAllMetricsUI();
     scheduleRender();
-    setStatus(`Placed light source at (${Math.round(p.x)}, ${Math.round(p.y)}).`);
+    setStatus(`Placed ${preset.name} light at (${Math.round(p.x)}, ${Math.round(p.y)}).`);
   }
 }
 
@@ -1282,6 +1737,7 @@ function handleCanvasPointerMove(e) {
     const clamped = clampToMap(pt);
     state.cal.x1 = clamped.x;
     state.cal.y1 = clamped.y;
+    state.lastSnappedLabel = '';
     updateAllMetricsUI();
     scheduleRender();
     return;
@@ -1291,6 +1747,7 @@ function handleCanvasPointerMove(e) {
     const clamped = clampToMap(pt);
     state.cal.x2 = clamped.x;
     state.cal.y2 = clamped.y;
+    state.lastSnappedLabel = '';
     updateAllMetricsUI();
     scheduleRender();
     return;
@@ -1302,10 +1759,18 @@ function handleCanvasPointerMove(e) {
     return;
   }
 
-  if (state.mode === 'portal') {
+  if (state.mode === 'torch') {
+    const doorIdx = findNearestDoorIndex(pt, 18);
+    if (doorIdx !== state.hoveredWallIdx) {
+      state.hoveredWallIdx = doorIdx;
+      els.viewport.style.cursor = doorIdx >= 0 ? 'pointer' : state.spaceHeld ? 'grab' : 'crosshair';
+      scheduleRender();
+    }
+  } else if (state.mode === 'portal') {
     const idx = findNearestWallIndex(pt, 14);
     if (idx !== state.hoveredWallIdx) {
       state.hoveredWallIdx = idx;
+      els.viewport.style.cursor = idx >= 0 ? 'pointer' : state.spaceHeld ? 'grab' : 'crosshair';
       scheduleRender();
     }
   } else if (state.mode === 'draw' && state.activeChainStart) {
@@ -1415,6 +1880,13 @@ function bindUIEvents() {
   document.querySelectorAll('.tool-btn').forEach((btn) => {
     btn.addEventListener('click', () => setMode(btn.dataset.mode));
   });
+  // Light Color Presets (Campfire Amber / Arcane Sapphire / Eldritch Emerald)
+  document.querySelectorAll('.light-swatch').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const hex = btn.dataset.lightColor || '#F5A623';
+      setActiveLightColor(hex);
+    });
+  });
   els.btnRoomFloodMode.addEventListener('click', () => {
     setMode('flood');
     setStatus('Room Flood-Fill active — click directly inside any room floor to trace its perimeter walls!');
@@ -1423,6 +1895,7 @@ function bindUIEvents() {
   // Grid & WebP Controls
   [els.calCols, els.calRows, els.targetPpg, els.lockSquare, els.cropWhole].forEach((el) => {
     el.addEventListener('input', () => {
+      state.lastSnappedLabel = '';
       updateAllMetricsUI();
       scheduleRender();
     });
@@ -1454,6 +1927,7 @@ function bindUIEvents() {
     setStatus('Cleared all walls & portals.');
   });
   els.btnUndo.addEventListener('click', popUndo);
+  if (els.btnRedo) els.btnRedo.addEventListener('click', popRedo);
 
   // Raycast & View Toggles
   els.toggleFog.addEventListener('change', () => {
@@ -1509,9 +1983,17 @@ function bindUIEvents() {
       els.viewport.style.cursor = 'grab';
       return;
     }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
       e.preventDefault();
       popUndo();
+      return;
+    }
+    if (
+      (e.metaKey || e.ctrlKey) &&
+      (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))
+    ) {
+      e.preventDefault();
+      popRedo();
       return;
     }
     if (e.key === 'Escape') {
@@ -1519,15 +2001,17 @@ function bindUIEvents() {
       scheduleRender();
       return;
     }
-    const modeMap = {
-      '1': 'calibrate',
-      '2': 'flood',
-      '3': 'draw',
-      '4': 'portal',
-      '5': 'light',
-      '6': 'torch',
-    };
-    if (modeMap[e.key]) setMode(modeMap[e.key]);
+    if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+      const modeMap = {
+        '1': 'calibrate',
+        '2': 'flood',
+        '3': 'draw',
+        '4': 'portal',
+        '5': 'light',
+        '6': 'torch',
+      };
+      if (modeMap[e.key]) setMode(modeMap[e.key]);
+    }
   });
 
   window.addEventListener('keyup', (e) => {
@@ -1538,38 +2022,88 @@ function bindUIEvents() {
   });
 }
 
+function setActiveLightColor(hex) {
+  const key = String(hex || '#F5A623').toUpperCase();
+  const preset = LIGHT_PRESETS[key] || LIGHT_PRESETS['#F5A623'];
+  state.activeLightColor = preset.hex;
+  document.querySelectorAll('.light-swatch').forEach((btn) => {
+    const active = (btn.dataset.lightColor || '').toUpperCase() === preset.hex;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  scheduleRender();
+  setStatus(`Active light preset: ${preset.name} (${preset.hex}).`);
+}
+
 function setMode(nextMode) {
   state.mode = nextMode;
   state.activeChainStart = null;
   state.hoveredWallIdx = -1;
+  els.viewport.style.cursor = state.spaceHeld ? 'grab' : 'crosshair';
   document.querySelectorAll('.tool-btn').forEach((btn) => {
     const active = btn.dataset.mode === nextMode;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
   els.modeHelp.innerHTML = MODE_DESCRIPTIONS[nextMode] || '';
+  if (els.canvasTorchHint) {
+    if (nextMode === 'calibrate') {
+      els.canvasTorchHint.textContent = '📐 Drag brass handles A & B across 5–8 squares, then click Snap Grid';
+    } else if (nextMode === 'light') {
+      els.canvasTorchHint.textContent = '✨ Click map to place colored light · Right-click a light to remove';
+    } else if (nextMode === 'portal') {
+      els.canvasTorchHint.textContent = '🚪 Click wall to cycle Door/Window · Shift+Click splits · Right-click deletes';
+    } else {
+      els.canvasTorchHint.textContent = '🔥 Drag torch to test shadows · 🚪 Click door to open/close · Keys 1–6';
+    }
+  }
+  updateAllMetricsUI();
   scheduleRender();
 }
 
-function pushUndo() {
-  state.undoStack.push({
+function snapshotGeometry() {
+  return {
     walls: state.walls.map((w) => ({ ...w, a: { ...w.a }, b: { ...w.b } })),
     lights: state.lights.map((l) => ({ ...l })),
-  });
-  if (state.undoStack.length > 25) state.undoStack.shift();
-  els.btnUndo.disabled = false;
+  };
+}
+
+function updateHistoryButtons() {
+  if (els.btnUndo) els.btnUndo.disabled = state.undoStack.length === 0;
+  if (els.btnRedo) els.btnRedo.disabled = state.redoStack.length === 0;
+}
+
+function pushUndo() {
+  state.undoStack.push(snapshotGeometry());
+  if (state.undoStack.length > 30) state.undoStack.shift();
+  state.redoStack = [];
+  updateHistoryButtons();
 }
 
 function popUndo() {
   const prev = state.undoStack.pop();
   if (!prev) return;
+  state.redoStack.push(snapshotGeometry());
   state.walls = prev.walls;
   state.lights = prev.lights;
   state.activeChainStart = null;
-  els.btnUndo.disabled = state.undoStack.length === 0;
+  updateHistoryButtons();
   updateAllMetricsUI();
   scheduleRender();
-  setStatus('Undid last wall/light edit.');
+  setStatus('Undid last wall/door/light edit (Ctrl/Cmd+Y to redo).');
+}
+
+function popRedo() {
+  const next = state.redoStack.pop();
+  if (!next) return;
+  state.undoStack.push(snapshotGeometry());
+  state.walls = next.walls;
+  state.lights = next.lights;
+  state.activeChainStart = null;
+  updateHistoryButtons();
+  updateAllMetricsUI();
+  scheduleRender();
+  setStatus('Redid wall/door/light edit.');
 }
 
 function updateAllMetricsUI() {
@@ -1582,11 +2116,45 @@ function updateAllMetricsUI() {
   els.mapMeta.textContent = `${w}×${h}px · ${cols.toFixed(1)}×${rows.toFixed(1)} sq @ ${state.ppg.toFixed(1)}px`;
 
   if (plan) {
-    const driftLabel =
-      plan.driftPer20CellsPx > 1
-        ? `${plan.srcCellW.toFixed(2)}px (drifts ${plan.driftPer20CellsPx.toFixed(0)}px/20sq)`
-        : `${plan.srcCellW.toFixed(1)} px/cell`;
-    els.driftBadge.textContent = driftLabel;
+    const hasDrift =
+      plan.driftPer20CellsPx > 1 ||
+      Math.abs(plan.srcCellW - plan.targetPpg) > 0.05 ||
+      plan.originX > 0.35 ||
+      plan.originY > 0.35;
+
+    let readoutText;
+    let isExactState = false;
+    if (hasDrift) {
+      els.driftBadge.textContent = `${plan.srcCellW.toFixed(1)}px drift`;
+      els.driftBadge.classList.add('is-drift');
+      els.driftBadge.classList.remove('is-exact');
+      readoutText = `${plan.srcCellW.toFixed(1)}px drift → ${plan.targetPpg.toFixed(1)}px Foundry exact · 0.00px edge error`;
+    } else if (state.lastSnappedLabel) {
+      isExactState = true;
+      els.driftBadge.textContent = `${state.ppg.toFixed(1)}px exact`;
+      els.driftBadge.classList.remove('is-drift');
+      els.driftBadge.classList.add('is-exact');
+      readoutText = `✓ ${state.lastSnappedLabel}`;
+    } else {
+      isExactState = true;
+      els.driftBadge.textContent = `${state.ppg.toFixed(1)}px exact`;
+      els.driftBadge.classList.remove('is-drift');
+      els.driftBadge.classList.add('is-exact');
+      readoutText = `${state.ppg.toFixed(1)}px Foundry exact · 0.00px edge error`;
+    }
+
+    if (els.calibrationReadout && els.calibrationReadoutText) {
+      els.calibrationReadoutText.textContent = readoutText;
+      els.calibrationReadout.classList.toggle('is-drift', !isExactState);
+      els.calibrationReadout.classList.toggle('is-exact', isExactState);
+    }
+
+    if (els.canvasCalPill && els.canvasCalPillText) {
+      const showCalPill = state.mode === 'calibrate' || Boolean(state.lastSnappedLabel);
+      els.canvasCalPill.hidden = !showCalPill;
+      els.canvasCalPillText.textContent = readoutText;
+      els.canvasCalPill.classList.toggle('is-exact', isExactState);
+    }
   }
 
   let wallCnt = 0;

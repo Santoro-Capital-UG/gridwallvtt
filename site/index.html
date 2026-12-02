@@ -182,7 +182,10 @@
         <section class="panel" aria-labelledby="sec-mode">
           <div class="panel-head">
             <h2 id="sec-mode">2. Active Tool</h2>
-            <button id="btnUndo" type="button" class="btn-link" title="Undo wall/light edit (Ctrl+Z)" disabled>↶ Undo</button>
+            <div class="history-actions">
+              <button id="btnUndo" type="button" class="btn-link" title="Undo edit (Ctrl/Cmd+Z)" disabled>↶ Undo</button>
+              <button id="btnRedo" type="button" class="btn-link" title="Redo edit (Ctrl/Cmd+Y)" disabled>↷ Redo</button>
+            </div>
           </div>
           <div class="tool-grid" role="radiogroup" aria-label="Canvas interaction mode">
             <button type="button" class="tool-btn" data-mode="calibrate" aria-pressed="false">
@@ -211,15 +214,27 @@
             </button>
           </div>
           <p id="modeHelp" class="mode-help">
-            Move or drag the glowing Torch Token across the map to preview real-time Torch &amp; Fog-of-War.
+            Drag the glowing Torch Token to test live Fog-of-War, or click any <strong>Door</strong> to swing it open &amp; flood light through corridors.
           </p>
+          <div id="lightPresetRow" class="light-preset-row" role="group" aria-label="Dynamic Light Color Presets">
+            <span class="preset-label">Light</span>
+            <button type="button" class="light-swatch is-active" data-light-color="#F5A623" data-light-name="Campfire Amber" aria-pressed="true" title="Campfire Amber (#F5A623)">
+              <span class="swatch-dot swatch-amber" aria-hidden="true"></span>Amber
+            </button>
+            <button type="button" class="light-swatch" data-light-color="#58A6FF" data-light-name="Arcane Sapphire" aria-pressed="false" title="Arcane Sapphire (#58A6FF)">
+              <span class="swatch-dot swatch-sapphire" aria-hidden="true"></span>Sapphire
+            </button>
+            <button type="button" class="light-swatch" data-light-color="#3FB984" data-light-name="Eldritch Emerald" aria-pressed="false" title="Eldritch Emerald (#3FB984)">
+              <span class="swatch-dot swatch-emerald" aria-hidden="true"></span>Emerald
+            </button>
+          </div>
         </section>
 
         <!-- Grid Drift Calibration & WebP Optimizer -->
         <section class="panel" aria-labelledby="sec-grid">
           <div class="panel-head">
             <h2 id="sec-grid">3. Snap Drifting Grids</h2>
-            <span id="driftBadge" class="metric-pill">70.0 px/cell</span>
+            <span id="driftBadge" class="metric-pill">70.0px exact</span>
           </div>
           <div class="field-row-grid">
             <label class="field-col">
@@ -248,6 +263,10 @@
               <input id="cropWhole" type="checkbox" checked />
               <span>Crop to exact cells</span>
             </label>
+          </div>
+          <div id="calibrationReadout" class="calibration-readout is-exact" role="status" aria-live="polite">
+            <span class="cal-dot" aria-hidden="true"></span>
+            <span id="calibrationReadoutText">70.0px Foundry exact · 0.00px edge error</span>
           </div>
           <label class="range-field">
             <div class="range-top">
@@ -354,11 +373,31 @@
               ⬇ Export Universal VTT (.dd2vtt)
             </button>
             <button id="btnExportFoundry" type="button" class="btn btn-secondary btn-full">
-              ⬇ Export Foundry v12/v13 Scene JSON <span class="pro-tag">PRO</span>
+              ⬇ Foundry v12/v13 Scene JSON <span class="pro-tag">PRO</span>
             </button>
             <button id="btnExportWebP" type="button" class="btn btn-ghost btn-full">
               ⬇ Download Optimized .webp Image
             </button>
+          </div>
+        </section>
+
+        <!-- Cartographer Legend & Keyboard Shortcuts -->
+        <section class="panel panel-legend" aria-labelledby="sec-legend">
+          <div class="panel-head">
+            <h2 id="sec-legend">Legend &amp; Shortcuts</h2>
+            <span class="hint-pill">Keys 1–6</span>
+          </div>
+          <div class="legend-grid">
+            <span class="legend-item"><i class="leg-line leg-wall"></i>Solid Wall</span>
+            <span class="legend-item"><i class="leg-line leg-door-closed"></i>Closed Door</span>
+            <span class="legend-item"><i class="leg-line leg-door-open"></i>Open Door</span>
+            <span class="legend-item"><i class="leg-line leg-window"></i>Window</span>
+          </div>
+          <div class="shortcut-list">
+            <span><kbd>1</kbd>–<kbd>6</kbd> Tools</span>
+            <span><kbd>Ctrl+Z</kbd>/<kbd>Y</kbd> Undo/Redo</span>
+            <span><kbd>Click Door</kbd> Toggle</span>
+            <span><kbd>Space+Drag</kbd> Pan</span>
           </div>
         </section>
       </aside>
@@ -390,8 +429,12 @@
         </div>
 
         <div id="canvasViewport" class="canvas-viewport">
-          <canvas id="studioCanvas" aria-label="Battlemap editor canvas with grid overlay, walls, portals, and live raycast fog-of-war"></canvas>
-          <div class="canvas-torch-hint" aria-hidden="true">🔥 Drag glowing torch to test shadows</div>
+          <canvas id="studioCanvas" aria-label="Battlemap editor canvas with grid overlay, walls, portals, and live torch fog-of-war"></canvas>
+          <div id="canvasCalPill" class="canvas-cal-pill" hidden role="status" aria-live="polite">
+            <span class="cal-dot" aria-hidden="true"></span>
+            <span id="canvasCalPillText">71.3px drift → 70.0px Foundry exact · 0.00px edge error</span>
+          </div>
+          <div id="canvasTorchHint" class="canvas-torch-hint" aria-hidden="true">🔥 Drag torch to test shadows · 🚪 Click door to open/close · Keys 1–6</div>
         </div>
 
         <footer class="statusbar" role="status" aria-live="polite">
@@ -426,7 +469,7 @@
               <li>2-Point Grid Drift Calibration &amp; Snap</li>
               <li>WebP Compression &amp; Live Savings Preview</li>
               <li>1-Click Auto-Wall &amp; Smart Room Flood-Fill</li>
-              <li>Live 60fps 2D-Raycast Fog-of-War Preview</li>
+              <li>Live Torch &amp; Fog-of-War Preview</li>
               <li><code>.dd2vtt</code> export up to <strong>20×20 grid &amp; 40 walls</strong></li>
             </ul>
           </div>
