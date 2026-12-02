@@ -793,6 +793,57 @@ dialog::backdrop {
   flex: 1;
 }
 
+.activation-callout {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.activation-heading {
+  margin-bottom: 6px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.activation-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.activation-steps strong {
+  color: var(--text);
+}
+
+.activation-steps code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.activation-link {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin: 2px 0;
+}
+
+.activation-link:hover {
+  color: var(--primary-hover);
+}
+
 .license-form {
   display: flex;
   flex-direction: column;

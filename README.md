@@ -1,15 +1,15 @@
 # GridWallVTT — Zero-Upload 3-Minute Battlemap Prep Studio
 
-[![Live Demo](https://img.shields.io/badge/Live_App-GitHub_Pages-blue?style=flat-square)](https://santoro-capital-ug.github.io/gridwallvtt/)
+[![Live Demo](https://img.shields.io/badge/Live_Studio-GitHub_Pages-blue?style=flat-square)](https://santoro-capital-ug.github.io/gridwallvtt/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg?style=flat-square)](./LICENSE)
-[![Zero-Upload CSP](https://img.shields.io/badge/Privacy-Zero--Upload_CSP-purple?style=flat-square)](#zero-upload-privacy-pledge)
+[![Zero-Upload CSP](https://img.shields.io/badge/Privacy-Zero--Upload_CSP-purple?style=flat-square)](#zero-upload-privacy-proof)
 [![Test Suite](https://img.shields.io/badge/Tests-10%2F10_Passing-brightgreen?style=flat-square)](#automated-verification)
 
 > **Zero-Upload 3-Minute Battlemap Prep Studio for Foundry VTT, Roll20, and Owlbear Rodeo.**  
 > Deterministic 2-point sub-pixel grid resampler, hybrid auto-walling with Douglas-Peucker simplification, live 60fps raycast Fog-of-War, and instant `.dd2vtt` / Foundry v12-v13 Scene JSON export.
 
-🌐 **Try it Live**: [https://santoro-capital-ug.github.io/gridwallvtt/](https://santoro-capital-ug.github.io/gridwallvtt/)  
-📖 **Technical Guide**: [How to Fix Battlemap Grid Drift in Foundry VTT & Export .dd2vtt](https://santoro-capital-ug.github.io/gridwallvtt/fix-battlemap-grid-drift-foundry-dd2vtt.html)
+🌐 **Open Live Studio**: [https://santoro-capital-ug.github.io/gridwallvtt/](https://santoro-capital-ug.github.io/gridwallvtt/)  
+📖 **Technical Deep Dive**: [How to Fix Battlemap Grid Drift in Foundry VTT & Export .dd2vtt](https://santoro-capital-ug.github.io/gridwallvtt/fix-battlemap-grid-drift-foundry-dd2vtt.html)
 
 ---
 
@@ -32,14 +32,19 @@ When Game Masters import flat battlemaps (PNG, JPG, PDF) into Virtual Tabletops,
 
 ---
 
-## Zero-Upload Privacy Pledge
+## Zero-Upload Privacy Proof
 
-GridWallVTT is engineered with an uncompromising browser privacy architecture:
+GridWallVTT is engineered with an uncompromising browser privacy architecture. Your proprietary campaign maps, paid Patreon battlemaps, and adventure module PDFs never leave your device.
 
-- **Strict Content Security Policy (CSP)**:  
-  `default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';`
-- **Zero Server Uploads**: The browser is cryptographically prevented from establishing outbound network connections (`connect-src 'none'`). Battlemap files, images, and adventure PDFs never leave your machine.
-- **Zero External CDNs**: All code, icons, themes, and dependencies are 100% self-contained. Works entirely offline.
+### How to Verify the Zero-Upload Guarantee:
+1. **Strict Content Security Policy (CSP)**:  
+   Every HTML document enforces:  
+   `default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';`  
+   Because `connect-src 'none'` is strictly enforced by the browser engine, all `fetch()`, `XMLHttpRequest`, `WebSocket`, and `sendBeacon` calls are blocked at the engine level.
+2. **DevTools Network Inspection**:  
+   Open your browser Developer Tools (`F12` or `Cmd+Option+I`) → **Network** tab → filter by `Fetch/XHR` or `WS`. Drop any 50 MB battlemap or PDF into GridWallVTT: **0 outbound requests are made, and 0 bytes leave your machine.**
+3. **Zero External CDNs**:  
+   All code, stylesheets, canvas engines, sample maps, and icons are 100% self-contained. The application works completely offline even with your Wi-Fi disconnected.
 
 ---
 
@@ -58,7 +63,22 @@ GridWallVTT is engineered with an uncompromising browser privacy architecture:
 | Adventure PDF Embedded-JPEG Extractor | — | ✅ Full (Zero-Upload) |
 | Offline License Validation | Free | **Ed25519 WebCrypto** |
 
-Purchase a lifetime Pro license on [Gumroad](https://santorocapital.gumroad.com/l/gridwallvtt-pro) for a one-time payment of $15.
+---
+
+## Gumroad Checkout & 2-Step Offline Activation
+
+A Pro license is a **$15 one-time purchase** with lifetime updates and zero subscription fees.
+
+### Step 1: Purchase on Gumroad
+- Buy GridWallVTT Pro on Gumroad: [https://santorocapital.gumroad.com/l/gridwallvtt-pro](https://santorocapital.gumroad.com/l/gridwallvtt-pro)
+- Gumroad instantly generates your unique license key (`XXXX-XXXX-XXXX-XXXX`).
+
+### Step 2: Convert to Airgapped Offline Key
+- Because GridWallVTT enforces `connect-src 'none'` and never connects to the internet, convert your Gumroad key once at the central activation hub:  
+  👉 [https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=gridwallvtt-pro](https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=gridwallvtt-pro)
+- The hub verifies your purchase and mints a cryptographically signed Ed25519 `GWPRO-...` offline key.
+- Paste your `GWPRO-...` key into the Pro Unlock modal inside GridWallVTT Studio.
+- The browser verifies the signature using the native WebCrypto API (`crypto.subtle.verify`). Pro features unlock immediately and permanently on your machine — 100% offline, with zero phoning home.
 
 ---
 
@@ -91,4 +111,4 @@ node tests/verify.mjs
 ## License
 
 This project is open-source under the [MIT License](./LICENSE).  
-Copyright (c) 2026 GridWallVTT Contributors.
+Copyright (c) 2026 Santoro Capital UG (haftungsbeschränkt).
