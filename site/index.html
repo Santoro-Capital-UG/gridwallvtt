@@ -22,12 +22,17 @@
     />
     <meta property="og:url" content="https://santoro-capital-ug.github.io/gridwallvtt/" />
     <meta property="og:site_name" content="GridWallVTT" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing 60fps raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="GridWallVTT — Zero-Upload Battlemap Prep Studio" />
     <meta
       name="twitter:description"
       content="Snap fractional grid drift, auto-trace walls, test LoS raycasting, and export .dd2vtt &amp; Foundry VTT Scene JSON. 100% offline in your browser."
     />
+    <meta name="twitter:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -437,9 +442,18 @@
           <div id="canvasTorchHint" class="canvas-torch-hint" aria-hidden="true">🔥 Drag torch to test shadows · 🚪 Click door to open/close · Keys 1–6</div>
         </div>
 
-        <footer class="statusbar" role="status" aria-live="polite">
-          <span id="statusText">Ready. Load a demo battlemap or drop your own PNG/JPG/WebP/PDF.</span>
-          <a href="./fix-battlemap-grid-drift-foundry-dd2vtt.html" class="guide-link">📖 Guide: Fix Grid Drift</a>
+        <footer class="statusbar">
+          <span id="statusText" role="status" aria-live="polite">Ready. Load a demo battlemap or drop your own PNG/JPG/WebP/PDF.</span>
+          <nav class="statusbar-guides" aria-label="Cartographer Field Guides">
+            <span>Guides:</span>
+            <a href="./fix-battlemap-grid-drift-foundry-dd2vtt.html" class="guide-link">Grid Drift</a>
+            <span aria-hidden="true">·</span>
+            <a href="./roll20-battlemap-grid-alignment-fixer.html" class="guide-link">Roll20 Grid</a>
+            <span aria-hidden="true">·</span>
+            <a href="./pdf-to-foundry-vtt-battlemap-extractor.html" class="guide-link">PDF Extractor</a>
+            <span aria-hidden="true">·</span>
+            <a href="./convert-dungeon-map-to-dd2vtt-universal-vtt.html" class="guide-link">.dd2vtt Walls</a>
+          </nav>
           <span id="cursorCoords" class="coords">x: 0, y: 0</span>
         </footer>
       </section>

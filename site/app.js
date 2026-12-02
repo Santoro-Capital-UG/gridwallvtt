@@ -2165,7 +2165,10 @@ function updateAllMetricsUI() {
     else if (s.type === 'window') winCnt++;
     else wallCnt++;
   }
-  els.wallStats.textContent = `${wallCnt} Walls · ${doorCnt} Doors · ${winCnt} Win · ${state.lights.length} Lights`;
+  const wallWord = wallCnt === 1 ? 'Wall' : 'Walls';
+  const doorWord = doorCnt === 1 ? 'Door' : 'Doors';
+  const lightWord = state.lights.length === 1 ? 'Light' : 'Lights';
+  els.wallStats.textContent = `${wallCnt} ${wallWord} · ${doorCnt} ${doorWord} · ${winCnt} Win · ${state.lights.length} ${lightWord}`;
 
   const overGrid = !state.isPro && (cols > FREE_LIMITS.maxCols || rows > FREE_LIMITS.maxRows);
   const overWalls = !state.isPro && state.walls.length > FREE_LIMITS.maxWalls;

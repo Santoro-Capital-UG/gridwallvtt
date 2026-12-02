@@ -572,38 +572,57 @@ await test('9. Local PDF Embedded-JPEG Extractor pulls battlemap JPEG streams of
 // ----------------------------------------------------------------------------
 // 10. Strict Zero-Upload CSP, Zero-CDN, Zero-fetch() & Anonymity Audit
 // ----------------------------------------------------------------------------
-await test('10. Strict Zero-Upload CSP, 0 CDNs, 0 fetch(), modern theme/dialog & zero PII in site/', () => {
+await test('10. Strict Zero-Upload CSP, OG/Twitter share card, 0 CDNs, 0 fetch(), modern theme/dialog & zero PII in site/', () => {
   const html = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(SITE_DIR, 'styles.css'), 'utf8');
+  const guideCss = fs.readFileSync(path.join(SITE_DIR, 'guide.css'), 'utf8');
   const appJs = fs.readFileSync(path.join(SITE_DIR, 'app.js'), 'utf8');
   const coreJs = fs.readFileSync(path.join(SITE_DIR, 'core.js'), 'utf8');
   const samplesJs = fs.readFileSync(path.join(SITE_DIR, 'samples_bundle.js'), 'utf8');
 
-  const guideHtml = fs.readFileSync(path.join(SITE_DIR, 'fix-battlemap-grid-drift-foundry-dd2vtt.html'), 'utf8');
+  const ogCardPath = path.join(SITE_DIR, 'assets', 'og-card.png');
+  assert.ok(fs.existsSync(ogCardPath), 'site/assets/og-card.png must exist for rich social shares');
 
-  // Exact CSP requirement on index and guide
-  assert.ok(
-    html.includes("default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"),
-    'index.html must enforce exact Zero-Upload CSP'
-  );
-  assert.ok(
-    guideHtml.includes("default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"),
-    'fix-battlemap-grid-drift-foundry-dd2vtt.html must enforce exact Zero-Upload CSP'
-  );
+  const htmlFiles = fs
+    .readdirSync(SITE_DIR)
+    .filter((f) => f.endsWith('.html'))
+    .sort();
+  assert.ok(htmlFiles.length >= 5, `Expected >=5 HTML pages in site/, got ${htmlFiles.length}`);
+
+  const expectedOgImage = 'https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png';
+  const allSiteCode = [
+    ['styles.css', css],
+    ['guide.css', guideCss],
+    ['app.js', appJs],
+    ['core.js', coreJs],
+    ['samples_bundle.js', samplesJs],
+  ];
+
+  for (const hfile of htmlFiles) {
+    const src = fs.readFileSync(path.join(SITE_DIR, hfile), 'utf8');
+    assert.ok(
+      src.includes("default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"),
+      `${hfile} must enforce exact Zero-Upload CSP`
+    );
+    assert.ok(
+      src.includes(`<meta property="og:image" content="${expectedOgImage}" />`),
+      `${hfile} must include og:image pointing to og-card.png`
+    );
+    assert.ok(src.includes('<meta property="og:image:width" content="1280" />'), `${hfile} must set og:image:width=1280`);
+    assert.ok(src.includes('<meta property="og:image:height" content="720" />'), `${hfile} must set og:image:height=720`);
+    assert.ok(src.includes('<meta name="twitter:card" content="summary_large_image" />'), `${hfile} must set twitter:card=summary_large_image`);
+    assert.ok(
+      src.includes(`<meta name="twitter:image" content="${expectedOgImage}" />`),
+      `${hfile} must include twitter:image pointing to og-card.png`
+    );
+    allSiteCode.push([hfile, src]);
+  }
+
   // Modern theme & accessible <dialog closedby="any"> + Safari fallback
   assert.ok(html.includes('<meta name="color-scheme" content="light dark" />'));
   assert.ok(css.includes('color-scheme: light dark;'));
   assert.ok(html.includes('<dialog id="proDialog" closedby="any"'));
   assert.ok(appJs.includes('if (e.target === els.proDialog)'));
-
-  const allSiteCode = [
-    ['index.html', html],
-    ['fix-battlemap-grid-drift-foundry-dd2vtt.html', guideHtml],
-    ['styles.css', css],
-    ['app.js', appJs],
-    ['core.js', coreJs],
-    ['samples_bundle.js', samplesJs],
-  ];
 
   for (const [fname, src] of allSiteCode) {
     assert.ok(!/\bfetch\s*\(/.test(src), `${fname} must contain ZERO fetch() calls`);

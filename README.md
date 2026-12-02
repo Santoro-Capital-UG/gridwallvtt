@@ -9,7 +9,11 @@
 > Deterministic 2-point sub-pixel grid resampler, hybrid auto-walling with Douglas-Peucker simplification, live 60fps raycast Fog-of-War, and instant `.dd2vtt` / Foundry v12-v13 Scene JSON export.
 
 🌐 **Open Live Studio**: [https://santoro-capital-ug.github.io/gridwallvtt/](https://santoro-capital-ug.github.io/gridwallvtt/)  
-📖 **Technical Deep Dive**: [How to Fix Battlemap Grid Drift in Foundry VTT & Export .dd2vtt](https://santoro-capital-ug.github.io/gridwallvtt/fix-battlemap-grid-drift-foundry-dd2vtt.html)
+📖 **Cartographer Field Guides**:
+- [How to Fix Battlemap Grid Drift in Foundry VTT & Export `.dd2vtt`](https://santoro-capital-ug.github.io/gridwallvtt/fix-battlemap-grid-drift-foundry-dd2vtt.html)
+- [Fix Misaligned Roll20 & Owlbear Rodeo Battlemap Grids in 10 Seconds](https://santoro-capital-ug.github.io/gridwallvtt/roll20-battlemap-grid-alignment-fixer.html)
+- [Extract Battlemaps from Adventure PDFs for Foundry VTT (100% Offline)](https://santoro-capital-ug.github.io/gridwallvtt/pdf-to-foundry-vtt-battlemap-extractor.html)
+- [Convert Any Dungeon Map to Universal VTT (`.dd2vtt`) With Auto-Walls](https://santoro-capital-ug.github.io/gridwallvtt/convert-dungeon-map-to-dd2vtt-universal-vtt.html)
 
 ---
 

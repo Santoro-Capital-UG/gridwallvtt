@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"
+    />
+    <title>Convert Any Dungeon Map to Universal VTT (.dd2vtt) With Auto-Walls — GridWallVTT</title>
+    <meta
+      name="description"
+      content="Convert flat PNG/JPG dungeon maps (Dyson Logos, Watabou, Donjon, Inkarnate &amp; Patreon) into standards-compliant Universal VTT (.dd2vtt) files with 1-click auto-walls, doors, windows &amp; lights — 100% offline."
+    />
+    <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/convert-dungeon-map-to-dd2vtt-universal-vtt.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="GridWallVTT" />
+    <meta property="og:title" content="Convert Any Dungeon Map to Universal VTT (.dd2vtt) With Auto-Walls" />
+    <meta
+      property="og:description"
+      content="Turn flat Dyson Logos, Watabou, or Patreon PNG battlemaps into standards-compliant .dd2vtt files with 1-click auto-walls, openable doors &amp; live torchlight check — 100% offline."
+    />
+    <meta property="og:url" content="https://santoro-capital-ug.github.io/gridwallvtt/convert-dungeon-map-to-dd2vtt-universal-vtt.html" />
+    <meta property="og:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing 60fps raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Convert Any Dungeon Map to Universal VTT (.dd2vtt) With Auto-Walls" />
+    <meta
+      name="twitter:description"
+      content="Convert flat dungeon PNGs &amp; JPGs into .dd2vtt with 1-click auto-walls, 90% fewer laggy segments, clickable doors &amp; live Fog-of-War test. 100% offline."
+    />
+    <meta name="twitter:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "headline": "Convert Any Dungeon Map to Universal VTT (.dd2vtt) With Auto-Walls",
+          "description": "Step-by-step guide to converting flat PNG, JPG, and WebP dungeon maps from Dyson Logos, Watabou, Donjon, Inkarnate, and Patreon into standards-compliant Universal VTT (.dd2vtt v0.3) files with automatic wall tracing, doors, windows, and lights.",
+          "url": "https://santoro-capital-ug.github.io/gridwallvtt/convert-dungeon-map-to-dd2vtt-universal-vtt.html",
+          "image": "https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png",
+          "publisher": {
+            "@type": "Organization",
+            "name": "GridWallVTT"
+          }
+        },
+        {
+          "@type": "HowTo",
+          "name": "How to Convert Any Flat Dungeon Map Image Into a Walled .dd2vtt File",
+          "description": "Drop a flat PNG or JPG dungeon map into GridWallVTT, auto-trace clean vector walls (or flood-fill colorful rooms), mark doors and lights, test live torchlight, and export Universal VTT (.dd2vtt) offline.",
+          "totalTime": "PT1M",
+          "tool": [
+            {
+              "@type": "HowToTool",
+              "name": "GridWallVTT Offline Browser Studio"
+            }
+          ],
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Load Any Flat PNG, JPG, or WebP Dungeon Map",
+              "text": "Drop your Dyson Logos, Watabou, Donjon, Inkarnate, or Patreon battlemap directly into GridWallVTT. Snap the grid first if the image has fractional squares or uneven borders."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Run 1-Click Auto-Wall or Room Flood-Fill",
+              "text": "On high-contrast B&W dungeons, click 1-Click Auto-Wall to trace walls and stone pillars with over 90 percent cleaner segments. On full-color painted maps, click inside open rooms with Room Flood-Fill (key 2)."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Toggle Doors, Windows & Place Braziers",
+              "text": "Switch to Wall to Door/Window (key 4) and click any doorway segment to make it an openable Door or transparent Window, then place Campfire Amber, Arcane Sapphire, or Eldritch Emerald lights (key 5)."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 4,
+              "name": "Verify Fog-of-War & Export .dd2vtt",
+              "text": "Drag the glowing Torch Token (key 6) across rooms and click doors open to confirm zero light leaks, then click Export Universal VTT (.dd2vtt) for instant import into Foundry VTT, Roll20, or Owlbear Rodeo."
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is a .dd2vtt (Universal VTT) file?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "A .dd2vtt file (Universal VTT format v0.3) is a single self-contained battlemap package originally created for Dungeondraft. It bundles the optimized battlemap image, exact pixels-per-grid metadata, solid line-of-sight wall chains, openable doors, windows, and dynamic light sources so you never have to re-wall a map inside your VTT."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does 1-Click Auto-Wall work on Dyson Logos, Watabou, and Donjon dungeons?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. High-contrast black-and-white and crosshatched dungeon maps like Dyson Logos, Watabou One Page Dungeons, Donjon generators, and scanned OSR modules are ideal for 1-Click Auto-Wall. GridWallVTT detects corridors and stone pillars automatically while smoothing jagged pixel edges by over 90 percent so your VTT stays silky smooth."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What about full-color painted maps from Patreon, Czepeku, or Inkarnate?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "For colorful maps filled with tables, rugs, and shadows, switch to Room Flood-Fill (key 2) and click any open floor area to trace its clean perimeter walls, or draw fast grid-snapped Chain Walls (key 3). You can mix Flood-Fill, Chain Walls, and Doors freely before exporting .dd2vtt."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I import a .dd2vtt file into Foundry VTT, Roll20, or Owlbear Rodeo?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "In Foundry VTT, install the free Universal Battlemap Importer module, click Universal Battlemap Import in the Scenes tab, and pick your .dd2vtt file. Roll20 Pro scripts, Owlbear Rodeo Dynamic Fog extensions, and Arkenforge also import .dd2vtt natively. Pro users can also export native Foundry v12/v13 Scene JSON directly."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body class="guide-page">
+    <a href="#guide-title" class="skip-link">Skip to guide content</a>
+    <header class="topbar" role="banner">
+      <div class="brand-group">
+        <a href="./index.html" class="brand-home-link">
+          <div class="logo-mark" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="7" fill="#1B1815" stroke="#362F28" stroke-width="1.5" />
+              <path d="M12 3v30M24 3v30M3 12h30M3 24h30" stroke="#54493E" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 2" />
+              <path d="M7 29V11h14v8h8v10" stroke="#D4A24C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="7" cy="11" r="1.6" fill="#F3ECE0" />
+              <circle cx="21" cy="11" r="1.6" fill="#F3ECE0" />
+              <circle cx="21" cy="19" r="1.6" fill="#F3ECE0" />
+              <circle cx="29" cy="19" r="1.6" fill="#F3ECE0" />
+              <circle cx="16" cy="20" r="4" fill="url(#vttLogoGlow)" />
+              <circle cx="16" cy="20" r="2.2" fill="#D96B27" />
+              <circle cx="16" cy="20" r="1.0" fill="#F3ECE0" />
+              <path d="M16 14v-2M16 26v2M10 20H8M22 20h2" stroke="#E3B664" stroke-width="1.2" stroke-linecap="round" opacity="0.8" />
+              <defs>
+                <radialGradient id="vttLogoGlow" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0%" stop-color="#D96B27" stop-opacity="0.85" />
+                  <stop offset="60%" stop-color="#D4A24C" stop-opacity="0.3" />
+                  <stop offset="100%" stop-color="#D4A24C" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-row">
+              <span class="brand-name">GridWallVTT</span>
+              <span class="badge badge-trust">🔒 Zero-Upload · 100% Offline</span>
+            </div>
+            <p class="brand-tagline">
+              Cartographer's Field Guide · Flat Dungeon Map to Universal VTT (.dd2vtt) Converter
+            </p>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="./index.html?demo=1" class="btn btn-demo">🏰 Sunken Crypt Demo</a>
+        <a href="./index.html?demo=tavern" class="btn btn-demo">🍺 71.3px Drift Demo</a>
+        <a href="./index.html" class="btn btn-accent">⚡ Open Studio</a>
+        <a href="https://santorocapital.gumroad.com/l/gridwallvtt-pro" target="_blank" rel="noopener noreferrer" class="btn btn-pro">✦ Unlock Pro ($15)</a>
+      </div>
+    </header>
+
+    <main class="guide-wrap">
+      <!-- Above-the-Fold Hero Split -->
+      <section class="guide-hero-grid" aria-labelledby="guide-title">
+        <div class="guide-hero-copy">
+          <span class="guide-eyebrow">Universal VTT (.dd2vtt v0.3) · 1-Click Auto-Walls</span>
+          <h1 id="guide-title" tabindex="-1">
+            Convert Any Dungeon Map to <span class="brass-highlight">Universal VTT</span> (<code>.dd2vtt</code>) With Auto-Walls
+          </h1>
+          <p class="guide-lead">
+            <strong>In plain terms:</strong> Dyson Logos, Watabou, Donjon, Inkarnate, and Patreon give you flat PNGs with zero walls. Drop any dungeon image into GridWallVTT to auto-trace clean walls &amp; stone pillars in one click (<strong>90%+ fewer laggy segments</strong>), flip doorways into clickable Doors, check live torchlight for leaks, and export standards-compliant <code>.dd2vtt</code> — 100% offline.
+          </p>
+          <div class="guide-hero-actions">
+            <a href="./index.html?demo=1" class="btn btn-primary">
+              🏰 Auto-Trace the Sunken Crypt Live →
+            </a>
+            <a href="./index.html?demo=tavern" class="btn btn-accent">
+              🍺 Test Room Flood-Fill on Full-Color Tavern
+            </a>
+          </div>
+          <div class="guide-meta-strip">
+            <span>✨ 1-Click Auto-Wall &amp; Flood-Fill</span>
+            <span>🔥 Live Light-Leak Check</span>
+            <span>⬇ .dd2vtt v0.3 &amp; Foundry JSON</span>
+          </div>
+        </div>
+
+        <!-- Bespoke Flat PNG -> Auto-Walled .dd2vtt Blueprint SVG -->
+        <aside class="blueprint-card" aria-label="Flat PNG dungeon map converted into a walled .dd2vtt Universal VTT bundle">
+          <div class="blueprint-head">
+            <span class="blueprint-title">Flat PNG → Walled .dd2vtt v0.3 Bundle</span>
+            <span class="badge badge-trust">−92% Wall Segments</span>
+          </div>
+          <div class="blueprint-stage">
+            <svg class="blueprint-svg" viewBox="0 0 520 264" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison showing a flat black-and-white dungeon PNG with zero walls on the left, converted into a standards-compliant .dd2vtt v0.3 Universal VTT map with simplified brass walls, pillars, open emerald door, azure window, and live raycast torchlight on the right">
+              <defs>
+                <linearGradient id="vttDiv" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D4A24C" stop-opacity="0.2" />
+                  <stop offset="50%" stop-color="#D4A24C" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#D4A24C" stop-opacity="0.2" />
+                </linearGradient>
+                <radialGradient id="vttTorch" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0%" stop-color="#F5A623" stop-opacity="0.65" />
+                  <stop offset="50%" stop-color="#D96B27" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="#12100E" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="vttSapphire" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0%" stop-color="#58A6FF" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#12100E" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <rect width="520" height="264" fill="#12100E" />
+
+              <!-- LEFT: FLAT B&W DUNGEON PNG -->
+              <rect x="12" y="12" width="238" height="240" rx="6" fill="#1A1613" stroke="#362F28" />
+              <rect x="24" y="22" width="164" height="22" rx="4" fill="rgba(172,161,146,0.12)" stroke="#54493E" />
+              <text x="33" y="36" fill="#C8BDAE" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">FLAT PNG · 0 WALLS</text>
+
+              <!-- Raw stone dungeon image (dark rock + light floor) -->
+              <rect x="26" y="54" width="210" height="162" rx="3" fill="#14110F" stroke="#362F28" />
+              <!-- Crosshatch texture lines -->
+              <path d="M32 62l12 12M48 62l12 12M206 62l12 12M32 198l12 12M206 198l12 12" stroke="#362F28" stroke-width="1" />
+              <!-- Dungeon chambers -->
+              <path d="M44 74h56v42h22V74h94v114h-94v-26h-22v26H44V74Z" fill="#D5CCB8" />
+              <!-- Floor gridlines -->
+              <path d="M72 74v114M100 74v114M152 74v114M184 74v114M44 102h172M44 132h172M44 160h172" stroke="#9B907E" stroke-opacity="0.55" stroke-width="0.9" />
+              <!-- Two stone pillars inside main chamber -->
+              <rect x="148" y="96" width="18" height="18" fill="#14110F" />
+              <rect x="184" y="142" width="18" height="18" fill="#14110F" />
+              <text x="28" y="238" fill="#ACA192" font-family="ui-monospace, monospace" font-size="9.5">Dyson / Watabou / Donjon PNG</text>
+
+              <!-- CENTER AUTO-TRACE DIVIDER -->
+              <line x1="260" y1="16" x2="260" y2="248" stroke="url(#vttDiv)" stroke-width="1.5" />
+              <circle cx="260" cy="132" r="13" fill="#1B1815" stroke="#D4A24C" stroke-width="1.5" />
+              <text x="260" y="136" text-anchor="middle" fill="#D4A24C" font-family="-apple-system, sans-serif" font-size="12" font-weight="700">→</text>
+
+              <!-- RIGHT: WALLED .DD2VTT SCENE WITH LIVE TORCH & SAPPHIRE LIGHT -->
+              <rect x="270" y="12" width="238" height="240" rx="6" fill="#1A1613" stroke="#D4A24C" stroke-opacity="0.65" />
+              <rect x="284" y="22" width="184" height="22" rx="4" fill="rgba(62,142,110,0.2)" stroke="#3E8E6E" />
+              <text x="292" y="36" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">.DD2VTT v0.3 · AUTO-WALLED</text>
+
+              <!-- Sunken Stage -->
+              <rect x="284" y="54" width="210" height="162" rx="3" fill="#0C0A09" stroke="#362F28" />
+              <!-- Chamber interior + dual dynamic light cones -->
+              <path d="M302 74h56v42h22V74h94v114h-94v-26h-22v26h-56V74Z" fill="#29231D" />
+              <circle cx="330" cy="130" r="54" fill="url(#vttTorch)" />
+              <circle cx="448" cy="108" r="46" fill="url(#vttSapphire)" />
+              <!-- Auto-traced clean Brass Vector Walls + Corner Vertices -->
+              <path d="M302 74h56v42h22V74h94v114h-94v-26h-22v26h-56V74Z" stroke="#D4A24C" stroke-width="2.2" />
+              <rect x="406" y="96" width="18" height="18" fill="#0C0A09" stroke="#D4A24C" stroke-width="2" />
+              <rect x="442" y="142" width="18" height="18" fill="#0C0A09" stroke="#D4A24C" stroke-width="2" />
+              <!-- Clickable Open Emerald Door -->
+              <line x1="358" y1="116" x2="358" y2="162" stroke="#3FB984" stroke-width="3.2" stroke-dasharray="5 3" />
+              <!-- Transparent Azure Window -->
+              <line x1="398" y1="74" x2="438" y2="74" stroke="#58A6FF" stroke-width="3.2" stroke-dasharray="4 3" />
+              <!-- Torch & Sapphire Light Nodes -->
+              <circle cx="330" cy="130" r="5.5" fill="#F5A623" stroke="#FFFFFF" stroke-width="1.5" />
+              <circle cx="448" cy="108" r="4.5" fill="#58A6FF" stroke="#FFFFFF" stroke-width="1.2" />
+              <!-- Schema pills -->
+              <text x="284" y="238" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="9.4">36 Walls · Doors · Lights · WebP</text>
+            </svg>
+          </div>
+          <div class="blueprint-footer">
+            <span class="blueprint-readout">
+              <span class="dot-emerald" aria-hidden="true"></span>
+              Ready for Foundry VTT, Roll20, Owlbear Rodeo &amp; Arkenforge
+            </span>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 3-Step Visual Summary Cards -->
+      <section class="visual-cards-grid" aria-label="Three-step dungeon map to dd2vtt conversion overview">
+        <article class="visual-guide-card">
+          <div class="vc-top">
+            <div class="vc-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#D4A24C" stroke-width="2" stroke-linecap="round">
+                <path d="M4 20V6h10v6h6v8" />
+                <circle cx="4" cy="6" r="2" fill="#F3ECE0" />
+                <circle cx="14" cy="6" r="2" fill="#F3ECE0" />
+                <circle cx="20" cy="12" r="2" fill="#F3ECE0" />
+              </svg>
+            </div>
+            <span class="vc-step">Step 01 · Trace Walls</span>
+          </div>
+          <h2>1-Click Auto-Wall or Flood-Fill</h2>
+          <p>
+            Auto-trace Dyson Logos, Watabou &amp; Donjon B&amp;W dungeons in a single click — or click inside painted Patreon rooms with <strong>Room Flood-Fill (2)</strong> to skip furniture clutter.
+          </p>
+        </article>
+
+        <article class="visual-guide-card">
+          <div class="vc-top">
+            <div class="vc-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#D96B27" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="4" fill="#D96B27" stroke="#F3ECE0" stroke-width="1.4" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="#D4A24C" />
+              </svg>
+            </div>
+            <span class="vc-step">Step 02 · Catch Leaks</span>
+          </div>
+          <h2>Test Torchlight &amp; Open Doors Live</h2>
+          <p>
+            Turn any wall segment into an openable Door or glass Window, drop Amber, Sapphire, or Emerald braziers, and drag the Torch Token at 60 FPS to spot light leaks before game night.
+          </p>
+        </article>
+
+        <article class="visual-guide-card">
+          <div class="vc-top">
+            <div class="vc-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#3FB984" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4" />
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+            </div>
+            <span class="vc-step">Step 03 · Universal Export</span>
+          </div>
+          <h2>Download .dd2vtt v0.3 Offline</h2>
+          <p>
+            Export one standards-compliant <code>.dd2vtt</code> file containing your compressed WebP map, exact grid size, chained walls, doors, windows &amp; lights — ready for instant import.
+          </p>
+        </article>
+      </section>
+
+      <!-- Practical Cartographer Manual -->
+      <article class="guide-article">
+        <h2>1. Why Auto-Tracing Beats 45 Minutes of Clicking Walls by Hand</h2>
+        <p>
+          Finding a killer free dungeon map on r/battlemaps, Dyson's Dodecahedron, Watabou One Page Dungeon, or Patreon takes two minutes — then turning it into a lit VTT encounter with working doors steals the rest of your evening.
+        </p>
+        <ul>
+          <li><strong>Manual VTT Walling Is Tedious:</strong> Tracing 80 corridor corners, curved cavern walls, and stone pillars point-by-point inside Foundry or Roll20 eats 30–60 minutes per dungeon level.</li>
+          <li><strong>Naive Pixel Tracers Lag Player Laptops:</strong> Raw bitmap-to-wall scripts spit out 1,500+ tiny staircase micro-walls along every corridor, tanking Foundry VTT lighting frame rates for players on older machines.</li>
+          <li><strong>Hidden Light Leaks Spoil Encounters:</strong> Leaving one tiny 3-pixel gap between two walls lets player tokens see straight into the boss chamber the second they step inside.</li>
+        </ul>
+
+        <div class="callout">
+          <p>
+            <strong>Smart Corner Smoothing (90%+ Cleaner Walls):</strong> GridWallVTT collapses dense jagged pixels into crisp, connected vector wall chains automatically — turning thousands of raw wall pixels into ~30–50 razor-clean segments so Foundry VTT, Roll20, and Owlbear stay silky smooth at 60 FPS.
+          </p>
+        </div>
+
+        <h2>2. Choosing the Right Wall Tool for Your Map Style</h2>
+        <div tabindex="0" role="region" aria-labelledby="dd2vtt-compare-caption" class="table-wrapper">
+          <table class="table-comparison" style="--label-2: 'Best GridWallVTT Tool'; --label-3: 'Prep Time'; --label-4: 'VTT Performance';">
+            <caption id="dd2vtt-compare-caption">Matching Battlemap Art Styles to Auto-Walling Workflows</caption>
+            <thead>
+              <tr>
+                <th scope="col">Battlemap Source</th>
+                <th scope="col">Best GridWallVTT Tool</th>
+                <th scope="col">Prep Time</th>
+                <th scope="col">VTT Performance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Dyson Logos / OSR / PDF B&amp;W</th>
+                <td><strong>1-Click Auto-Wall</strong> (adjust Ink Threshold &amp; Wall Smooth sliders).</td>
+                <td>~15 seconds</td>
+                <td>30–60 clean wall chains (pillars auto-detected).</td>
+              </tr>
+              <tr>
+                <th scope="row">Watabou / Donjon Generators</th>
+                <td><strong>Snap Grid (1)</strong> + <strong>1-Click Auto-Wall</strong> + click Doors (4).</td>
+                <td>~30 seconds</td>
+                <td>Zero drift + crisp 90° doorway portals.</td>
+              </tr>
+              <tr>
+                <th scope="row">Czepeku / Inkarnate / Patreon Color</th>
+                <td><strong>Room Flood-Fill (2)</strong> on open floors + <strong>Chain Walls (3)</strong>.</td>
+                <td>~60 seconds</td>
+                <td>Ignores tables, barrels &amp; rug clutter cleanly.</td>
+              </tr>
+              <tr class="row-highlight">
+                <th scope="row">Manual Clicking Inside Foundry</th>
+                <td>Point-by-point hand tracing without pre-import preview.</td>
+                <td>35–60 minutes</td>
+                <td>Prone to accidental gaps &amp; un-snapped corners.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>3. How to Convert Any Map to .dd2vtt in 4 Fast Steps</h2>
+        <div class="playbook-steps">
+          <div class="step-card">
+            <h3>1. Drop Map &amp; Snap Grid (If Needed)</h3>
+            <p>
+              Drag any PNG, JPG, or WebP map into GridWallVTT. If its grid drifts off-square, span handles <strong>A</strong> &amp; <strong>B</strong> across 5–8 squares and snap to <code>70px</code>, <code>100px</code>, or <code>140px</code> first so every wall aligns cleanly.
+            </p>
+          </div>
+          <div class="step-card">
+            <h3>2. Trace Walls &amp; Pillars</h3>
+            <p>
+              Hit <strong>1-Click Auto-Wall</strong> for B&amp;W dungeons, or click open room floors with <strong>Room Flood-Fill (2)</strong> on colorful tavern &amp; castle maps. Fine-tune any extra alcoves with <strong>Chain Walls (3)</strong> and full <strong>Undo/Redo</strong>.
+            </p>
+          </div>
+          <div class="step-card">
+            <h3>3. Add Doors, Windows &amp; Colored Lights</h3>
+            <p>
+              Press <code>4</code> to cycle any wall segment between <strong>Solid Wall → Closed Door → Open Door → Glass Window</strong>. Press <code>5</code> to drop Campfire Amber, Arcane Sapphire, or Eldritch Emerald light sources.
+            </p>
+          </div>
+          <div class="step-card">
+            <h3>4. Test Live Fog &amp; Export .dd2vtt</h3>
+            <p>
+              Press <code>6</code> and drag the glowing Torch Token around pillars and through opened doors to catch light leaks instantly. Click <strong>Export Universal VTT (.dd2vtt)</strong> (or native Foundry v12/v13 Scene JSON in Pro).
+            </p>
+          </div>
+        </div>
+
+        <section class="cta-box" aria-label="Launch Sunken Crypt auto-wall demo">
+          <h3>Watch 1-Click Auto-Wall &amp; Live Torchlight in Action Right Now</h3>
+          <p>
+            Free forever for maps up to 20×20 squares and 40 wall segments — including full <code>.dd2vtt</code> export. Need mega-dungeons up to 8K, unlimited walls, PDF map extraction, and native Foundry v12/v13 Scene JSON? Unlock Pro forever for $15 one-time.
+          </p>
+          <div class="btn-cta-group">
+            <a href="./index.html?demo=1" class="btn btn-primary">
+              🏰 Auto-Trace Sunken Crypt Demo →
+            </a>
+            <a href="./index.html?demo=tavern" class="btn btn-accent">
+              🍺 Try Full-Color Tavern Flood-Fill Demo
+            </a>
+            <a href="https://santorocapital.gumroad.com/l/gridwallvtt-pro" target="_blank" rel="noopener noreferrer" class="btn btn-pro">
+              ✦ Unlock Pro Lifetime ($15)
+            </a>
+          </div>
+        </section>
+
+        <h2>4. Universal VTT (.dd2vtt) Conversion FAQ</h2>
+        <div class="faq-stack">
+          <details class="faq-item" open>
+            <summary>What is inside a .dd2vtt Universal VTT file?</summary>
+            <p>
+              GridWallVTT exports standards-compliant <strong>Universal VTT format v0.3</strong>: your embedded WebP battlemap, exact <code>pixels_per_grid</code> dimensions, connected <code>line_of_sight</code> wall polylines, <code>portals</code> (closed/open doors and transparent windows), and colored ambient <code>lights</code> — all in one file.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do I load a .dd2vtt file into Foundry VTT v12 or v13?</summary>
+            <p>
+              Install the free <strong>Universal Battlemap Importer</strong> module inside Foundry VTT, open the Scenes tab, click <strong>Universal Battlemap Import</strong>, and choose your <code>.dd2vtt</code> file. Prefer zero extra Foundry modules? Pro Cartographer also exports native <strong>Foundry VTT v12/v13 Scene JSON</strong> ready for direct Scene Import Data.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Will Auto-Wall detect interior stone pillars and columns?</summary>
+            <p>
+              <strong>Yes!</strong> Load our built-in Sunken Crypt demo (<code>?demo=1</code>) to see it live: GridWallVTT detects both the outer cavern perimeter and isolated interior pillars automatically, then tests dynamic shadow casting behind every pillar as you drag the Torch Token.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does GridWallVTT upload my maps or require an account?</summary>
+            <p>
+              <strong>Never.</strong> There is zero login, zero subscription, and zero cloud processing. Every wall trace, raycast preview, and <code>.dd2vtt</code> export executes 100% locally in your browser under a strict <code>connect-src 'none'</code> security policy.
+            </p>
+          </details>
+        </div>
+
+        <nav class="related-guides" aria-label="More Cartographer Field Guides">
+          <h2 class="related-guides-heading">More Cartographer Field Guides</h2>
+          <div class="related-grid">
+            <a href="./fix-battlemap-grid-drift-foundry-dd2vtt.html" class="related-card">
+              <span class="related-card-tag">Foundry VTT</span>
+              <span class="related-card-title">Fix Battlemap Grid Drift in Foundry VTT &amp; .dd2vtt</span>
+              <span class="related-card-desc">Eliminate fractional 71.3px drift on Patreon &amp; PDF maps in 60 seconds.</span>
+            </a>
+            <a href="./roll20-battlemap-grid-alignment-fixer.html" class="related-card">
+              <span class="related-card-tag">Roll20 &amp; Owlbear</span>
+              <span class="related-card-title">Fix Misaligned Roll20 &amp; Owlbear Grids in 10 Seconds</span>
+              <span class="related-card-desc">Lock crooked maps to 70px/140px and beat Roll20's 5MB–10MB upload cap.</span>
+            </a>
+            <a href="./pdf-to-foundry-vtt-battlemap-extractor.html" class="related-card">
+              <span class="related-card-tag">Adventure PDFs</span>
+              <span class="related-card-title">Extract Battlemaps from Adventure PDFs (100% Offline)</span>
+              <span class="related-card-desc">Pull full-resolution maps from Paizo &amp; 5e module PDFs with zero server uploads.</span>
+            </a>
+          </div>
+        </nav>
+      </article>
+    </main>
+
+    <footer class="guide-footer">
+      <span>GridWallVTT — Atmospheric Cartographer's Workbench · 100% Offline &amp; Zero-Upload</span>
+      <nav class="guide-footer-nav" aria-label="Footer Links">
+        <a href="./index.html">Open Studio</a>
+        <a href="./index.html?demo=1">Sunken Crypt Demo</a>
+        <a href="./index.html?demo=tavern">71.3px Drift Demo</a>
+        <a href="./fix-battlemap-grid-drift-foundry-dd2vtt.html">Foundry Grid Drift</a>
+        <a href="./roll20-battlemap-grid-alignment-fixer.html">Roll20 Grid Fixer</a>
+        <a href="./pdf-to-foundry-vtt-battlemap-extractor.html">PDF Extractor</a>
+      </nav>
+    </footer>
+  </body>
+</html>

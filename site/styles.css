@@ -1226,10 +1226,29 @@ input[type="range"]::-moz-range-thumb {
   min-height: 30px;
 }
 
+#statusText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statusbar-guides {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.71rem;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
 .guide-link {
   color: var(--text-muted);
   text-decoration: underline;
-  font-size: 0.72rem;
+  text-underline-offset: 2px;
+  font-size: 0.71rem;
+  white-space: nowrap;
 }
 .guide-link:hover {
   color: var(--primary);
@@ -1239,6 +1258,8 @@ input[type="range"]::-moz-range-thumb {
   font-family: var(--font-mono);
   color: var(--text-dim);
   font-size: 0.70rem;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -1629,6 +1650,15 @@ dialog#proDialog::backdrop {
     gap: 4px;
     padding: 6px 10px;
     min-height: auto;
+  }
+
+  #statusText {
+    white-space: normal;
+    overflow: visible;
+  }
+
+  .statusbar-guides {
+    flex-wrap: wrap;
   }
 
   .statusbar .coords {

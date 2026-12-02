@@ -8,673 +8,127 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"
     />
-    <title>How to Fix Battlemap Grid Drift in Foundry VTT &amp; Export .dd2vtt — GridWallVTT Field Guide</title>
+    <title>How to Fix Battlemap Grid Drift in Foundry VTT &amp; Export .dd2vtt — GridWallVTT</title>
     <meta
       name="description"
       content="Eliminate fractional grid drift (71.3px, 142.7px) on Patreon &amp; PDF battlemaps for Foundry VTT, Roll20, and Owlbear Rodeo. 2-point calibration, auto-walling, clickable doors, and .dd2vtt export in 60 seconds."
     />
     <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/fix-battlemap-grid-drift-foundry-dd2vtt.html" />
     <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="GridWallVTT" />
     <meta property="og:title" content="How to Fix Battlemap Grid Drift in Foundry VTT &amp; Export .dd2vtt" />
     <meta
       property="og:description"
       content="Snap fractional 71.3px battlemap grids to exact 70px/100px/140px Foundry VTT squares, auto-trace walls &amp; doors, and export .dd2vtt 100% offline."
     />
     <meta property="og:url" content="https://santoro-capital-ug.github.io/gridwallvtt/fix-battlemap-grid-drift-foundry-dd2vtt.html" />
+    <meta property="og:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing 60fps raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="How to Fix Battlemap Grid Drift in Foundry VTT &amp; Export .dd2vtt" />
+    <meta
+      name="twitter:description"
+      content="Snap crooked 71.3px Patreon &amp; PDF grids to exact 70px/100px/140px Foundry VTT squares, auto-trace walls &amp; export .dd2vtt offline."
+    />
+    <meta name="twitter:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "headline": "How to Fix Battlemap Grid Drift in Foundry VTT & Export .dd2vtt",
-      "description": "Step-by-step cartographer guide to eliminating fractional battlemap grid drift (71.3px to 70.0px exact), auto-tracing walls and doors, and exporting .dd2vtt and Foundry VTT v12/v13 Scene JSON offline.",
-      "url": "https://santoro-capital-ug.github.io/gridwallvtt/fix-battlemap-grid-drift-foundry-dd2vtt.html",
-      "publisher": {
-        "@type": "Organization",
-        "name": "GridWallVTT"
-      }
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "headline": "How to Fix Battlemap Grid Drift in Foundry VTT & Export .dd2vtt",
+          "description": "Step-by-step cartographer guide to eliminating fractional battlemap grid drift (71.3px to 70.0px exact), auto-tracing walls and doors, and exporting .dd2vtt and Foundry VTT v12/v13 Scene JSON offline.",
+          "url": "https://santoro-capital-ug.github.io/gridwallvtt/fix-battlemap-grid-drift-foundry-dd2vtt.html",
+          "image": "https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png",
+          "publisher": {
+            "@type": "Organization",
+            "name": "GridWallVTT"
+          }
+        },
+        {
+          "@type": "HowTo",
+          "name": "How to Fix Battlemap Grid Drift for Foundry VTT in 60 Seconds",
+          "description": "Calibrate crooked fractional battlemap grids to exact integer pixel sizes, compress to WebP, trace dungeon walls, and export .dd2vtt or Foundry VTT Scene JSON offline.",
+          "totalTime": "PT1M",
+          "tool": [
+            {
+              "@type": "HowToTool",
+              "name": "GridWallVTT Offline Browser Studio"
+            }
+          ],
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Measure Across 5 to 8 Grid Squares",
+              "text": "Drop your battlemap into GridWallVTT, switch to Snap Grid (1), and place brass handles A and B on grid intersections spanning 5 to 8 squares horizontally and vertically."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Snap to Exact Integer Grid & Optimize WebP",
+              "text": "Select your target square size (70px, 100px, or 140px) and click Snap Grid & Optimize WebP to eliminate edge drift and shrink heavy PNGs by 60 to 80 percent."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Trace Walls, Doors & Windows",
+              "text": "Click 1-Click Auto-Wall on high-contrast B&W dungeons or use Room Flood-Fill on full-color maps, then click doorways to turn them into openable Doors or glass Windows."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 4,
+              "name": "Test Torchlight & Export to VTT",
+              "text": "Drag the glowing Torch Token through corridors to confirm zero light leaks and export a standards-compliant .dd2vtt file or native Foundry VTT v12/v13 Scene JSON."
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Are my commercial Patreon or PDF battlemaps ever uploaded to a server?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Never. GridWallVTT runs 100% locally inside your browser and enforces a strict security policy (connect-src 'none') that blocks all outbound network requests. Your maps never leave your computer."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which Virtual Tabletops support GridWallVTT exports?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Universal VTT (.dd2vtt) imports directly into Foundry VTT (via Universal Battlemap Importer), Roll20, Owlbear Rodeo, and Arkenforge. Pro Cartographer also exports native Foundry VTT v12 and v13 Scene JSON with walls, doors, windows, and colored lights pre-configured."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is included in the Free Tier vs. $15 Pro Lifetime License?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The Free Tier includes full 2-Point Grid Drift Calibration, WebP optimization, 1-Click Auto-Wall, Room Flood-Fill, live clickable Doors, multi-color Torch and Fog-of-War testing, and .dd2vtt export up to 20x20 squares and 40 segments. Pro ($15 one-time, no subscription) unlocks unlimited 8K maps, unlimited walls and portals, native Foundry v12/v13 Scene JSON, multi-map Batch Queue, and the local Adventure PDF Map Extractor."
+              }
+            }
+          ]
+        }
+      ]
     }
     </script>
     <link rel="stylesheet" href="./styles.css" />
-    <style>
-      body.guide-page {
-        min-height: 100dvh;
-        height: auto;
-        background-color: var(--bg);
-        background-image:
-          radial-gradient(rgba(212, 162, 76, 0.06) 1px, transparent 1px),
-          radial-gradient(ellipse 900px 420px at 78% 12%, rgba(217, 107, 39, 0.09), transparent 70%);
-        background-size: 28px 28px, 100% 100%;
-      }
-
-      .guide-wrap {
-        width: 100%;
-        max-width: 1120px;
-        margin: 0 auto;
-        padding: 32px 24px 64px;
-      }
-
-      /* Above-the-Fold Hero Workbench Split */
-      .guide-hero-grid {
-        display: grid;
-        grid-template-columns: 1.08fr 0.92fr;
-        gap: 28px;
-        align-items: center;
-        padding-bottom: 28px;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .guide-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        background: rgba(212, 162, 76, 0.12);
-        border: 1px solid rgba(212, 162, 76, 0.42);
-        color: var(--primary);
-        font-family: var(--font-mono);
-        font-size: 0.69rem;
-        font-weight: 700;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-      }
-
-      .guide-hero-copy h1 {
-        font-family: var(--font-serif);
-        font-size: clamp(1.9rem, 3.1vw, 2.55rem);
-        line-height: 1.16;
-        letter-spacing: 0.01em;
-        margin: 14px 0 14px;
-        color: var(--text);
-      }
-
-      .guide-hero-copy h1 .brass-highlight {
-        color: var(--primary);
-      }
-
-      .guide-hero-copy h1 code {
-        font-family: var(--font-mono);
-        font-size: 0.86em;
-        color: var(--primary);
-        background: rgba(212, 162, 76, 0.10);
-        border: 1px solid rgba(212, 162, 76, 0.34);
-        border-radius: 6px;
-        padding: 0 7px;
-        vertical-align: baseline;
-      }
-
-      .guide-lead {
-        margin: 0 0 20px;
-        font-size: 0.96rem;
-        line-height: 1.62;
-        color: var(--text-muted);
-        max-width: 56ch;
-      }
-
-      .guide-hero-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-bottom: 16px;
-      }
-
-      .guide-hero-actions .btn {
-        padding: 9px 16px;
-        font-size: 0.84rem;
-      }
-
-      .guide-meta-strip {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 14px;
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        color: var(--text-dim);
-      }
-
-      .guide-meta-strip span {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-      }
-
-      /* Bespoke Calibration Blueprint Card */
-      .blueprint-card {
-        background: var(--surface);
-        border: 1.5px solid var(--border-brass);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-raised), 0 0 28px rgba(212, 162, 76, 0.12);
-        overflow: hidden;
-      }
-
-      .blueprint-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 10px 14px;
-        background: var(--surface-2);
-        border-bottom: 1px solid var(--border);
-      }
-
-      .blueprint-title {
-        font-family: var(--font-serif);
-        font-size: 0.88rem;
-        font-weight: 700;
-        color: var(--text);
-        letter-spacing: 0.015em;
-      }
-
-      .blueprint-stage {
-        padding: 14px;
-        background: var(--surface-sunken);
-      }
-
-      .blueprint-svg {
-        display: block;
-        width: 100%;
-        height: auto;
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--border);
-      }
-
-      .blueprint-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 10px 14px;
-        background: var(--surface);
-        border-top: 1px solid var(--border);
-      }
-
-      .blueprint-readout {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: var(--success-text);
-        font-variant-numeric: tabular-nums;
-      }
-
-      .blueprint-readout .dot-emerald {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #3FB984;
-        box-shadow: 0 0 8px rgba(63, 185, 132, 0.8);
-        flex-shrink: 0;
-      }
-
-      /* 3-Step Visual Guide Cards (Visible Right Above the Fold on 1440x900) */
-      .visual-cards-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-        margin: 26px 0 38px;
-      }
-
-      .visual-guide-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 16px 18px;
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        box-shadow: var(--shadow);
-        transition: border-color 0.15s ease, transform 0.15s ease;
-      }
-
-      .visual-guide-card:hover {
-        border-color: var(--border-brass);
-        transform: translateY(-2px);
-      }
-
-      .vc-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-      }
-
-      .vc-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 7px;
-        display: grid;
-        place-items: center;
-        background: rgba(212, 162, 76, 0.12);
-        border: 1px solid rgba(212, 162, 76, 0.36);
-        flex-shrink: 0;
-      }
-
-      .vc-step {
-        font-family: var(--font-mono);
-        font-size: 0.68rem;
-        font-weight: 700;
-        color: var(--primary);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-      }
-
-      .visual-guide-card h2 {
-        margin: 0;
-        font-family: var(--font-serif);
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: var(--text);
-        line-height: 1.25;
-      }
-
-      .visual-guide-card p {
-        margin: 0;
-        font-size: 0.81rem;
-        line-height: 1.52;
-        color: var(--text-muted);
-      }
-
-      /* Long-Form Cartographer Manual Body */
-      .guide-article {
-        max-width: 880px;
-        margin: 0 auto;
-      }
-
-      .guide-article h2 {
-        font-family: var(--font-serif);
-        font-size: 1.55rem;
-        font-weight: 700;
-        letter-spacing: 0.01em;
-        margin: 38px 0 14px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid var(--border);
-        color: var(--text);
-      }
-
-      .guide-article h3 {
-        font-family: var(--font-serif);
-        font-size: 1.15rem;
-        font-weight: 700;
-        margin: 24px 0 8px;
-        color: var(--primary);
-      }
-
-      .guide-article p {
-        margin: 0 0 14px;
-        font-size: 0.92rem;
-        line-height: 1.68;
-        color: var(--text-muted);
-      }
-
-      .guide-article strong {
-        color: var(--text);
-      }
-
-      .guide-article ul,
-      .guide-article ol {
-        margin: 0 0 18px;
-        padding-left: 22px;
-        color: var(--text-muted);
-        font-size: 0.91rem;
-        line-height: 1.65;
-      }
-
-      .guide-article li {
-        margin-bottom: 8px;
-      }
-
-      .guide-article code {
-        font-family: var(--font-mono);
-        font-size: 0.82rem;
-        padding: 1px 6px;
-        border-radius: 4px;
-        background: var(--surface-2);
-        border: 1px solid var(--border);
-        color: var(--primary);
-      }
-
-      .callout {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-left: 4px solid var(--torch-ember);
-        border-radius: 0 var(--radius) var(--radius) 0;
-        padding: 16px 20px;
-        margin: 20px 0 24px;
-        box-shadow: var(--shadow);
-      }
-
-      .callout p:last-child {
-        margin-bottom: 0;
-      }
-
-      .formula-block {
-        margin-top: 12px;
-        padding: 12px 16px;
-        border-radius: var(--radius-sm);
-        background: var(--surface-sunken);
-        border: 1px solid var(--border-strong);
-        font-family: var(--font-mono);
-        font-size: 0.84rem;
-        font-variant-numeric: tabular-nums;
-        color: #FAD39B;
-        overflow-x: auto;
-      }
-
-      /* Modern Responsive Comparison Table (Container Query + Sticky Headers) */
-      .table-wrapper {
-        overflow: auto;
-        max-inline-size: 100%;
-        container-type: inline-size;
-        margin: 18px 0 28px;
-        border-radius: var(--radius);
-        border: 1px solid var(--border);
-        background: var(--surface);
-        box-shadow: var(--shadow);
-      }
-
-      .table-wrapper:focus-visible {
-        outline: 2px solid var(--border-brass);
-        outline-offset: 2px;
-      }
-
-      .table-comparison {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-        font-size: 0.84rem;
-        --label-1: "Method";
-        --label-2: "Grid Alignment";
-        --label-3: "Image Quality & Size";
-        --label-4: "VTT Walls & Doors";
-      }
-
-      .table-comparison caption {
-        text-align: left;
-        padding: 10px 14px;
-        font-family: var(--font-serif);
-        font-size: 0.88rem;
-        font-weight: 700;
-        color: var(--primary);
-        background: var(--surface-2);
-        border-bottom: 1px solid var(--border);
-      }
-
-      .table-comparison thead {
-        position: sticky;
-        inset-block-start: 0;
-        z-index: 1;
-      }
-
-      .table-comparison th,
-      .table-comparison td {
-        padding: 11px 14px;
-        border-bottom: 1px solid var(--border-subtle);
-        border-right: 1px solid var(--border-subtle);
-        text-align: left;
-        vertical-align: top;
-      }
-
-      .table-comparison th:last-child,
-      .table-comparison td:last-child {
-        border-right: none;
-      }
-
-      .table-comparison tbody tr:last-child th,
-      .table-comparison tbody tr:last-child td {
-        border-bottom: none;
-      }
-
-      .table-comparison thead th {
-        background: var(--surface-2);
-        color: var(--text);
-        font-family: var(--font-serif);
-        font-weight: 700;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .table-comparison tbody th {
-        position: sticky;
-        inset-inline-start: 0;
-        background: var(--surface);
-        color: var(--text);
-        font-weight: 700;
-      }
-
-      .table-comparison tbody td {
-        color: var(--text-muted);
-      }
-
-      .table-comparison tbody tr.row-highlight th,
-      .table-comparison tbody tr.row-highlight td {
-        background: rgba(212, 162, 76, 0.08);
-        color: var(--text);
-      }
-
-      @container (width < 600px) {
-        .table-comparison,
-        .table-comparison thead,
-        .table-comparison tbody,
-        .table-comparison tr,
-        .table-comparison th,
-        .table-comparison td {
-          display: block;
-        }
-
-        .table-comparison thead {
-          display: none;
-        }
-
-        .table-comparison tr {
-          margin: 10px;
-          border: 1px solid var(--border);
-          border-radius: var(--radius-sm);
-          overflow: hidden;
-        }
-
-        .table-comparison th,
-        .table-comparison td {
-          border-right: none;
-        }
-
-        .table-comparison tbody th {
-          position: sticky;
-          inset-block-start: 0;
-          z-index: 2;
-          background: var(--surface-2);
-          border-bottom: 1px solid var(--border);
-        }
-
-        .table-comparison td:nth-child(2)::before {
-          content: var(--label-2) ": ";
-          font-weight: 700;
-          color: var(--primary);
-        }
-
-        .table-comparison td:nth-child(3)::before {
-          content: var(--label-3) ": ";
-          font-weight: 700;
-          color: var(--primary);
-        }
-
-        .table-comparison td:nth-child(4)::before {
-          content: var(--label-4) ": ";
-          font-weight: 700;
-          color: var(--primary);
-        }
-      }
-
-      /* Step Cards */
-      .playbook-steps {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-        margin: 18px 0 28px;
-      }
-
-      .step-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 16px;
-        box-shadow: var(--shadow);
-      }
-
-      .step-card h3 {
-        margin: 0 0 8px;
-        font-size: 1.02rem;
-      }
-
-      .step-card p {
-        margin: 0;
-        font-size: 0.84rem;
-        line-height: 1.56;
-      }
-
-      /* Conversion Banner */
-      .cta-box {
-        background: linear-gradient(135deg, rgba(212, 162, 76, 0.14), rgba(217, 107, 39, 0.10));
-        border: 1.5px solid var(--border-brass);
-        border-radius: var(--radius-lg);
-        padding: 28px 24px;
-        text-align: center;
-        margin: 34px 0;
-        box-shadow: var(--shadow-raised);
-      }
-
-      .cta-box h3 {
-        font-family: var(--font-serif);
-        font-size: 1.48rem;
-        color: var(--text);
-        margin: 0 0 8px;
-      }
-
-      .cta-box p {
-        max-width: 560px;
-        margin: 0 auto 18px;
-        color: var(--text-muted);
-      }
-
-      .btn-cta-group {
-        display: flex;
-        gap: 12px;
-        justify-content: center;
-        flex-wrap: wrap;
-      }
-
-      .btn-cta-group .btn {
-        padding: 10px 18px;
-        font-size: 0.88rem;
-      }
-
-      /* Interactive Native FAQ Accordions */
-      .faq-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        margin-top: 16px;
-      }
-
-      .faq-item {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 0;
-        overflow: hidden;
-      }
-
-      .faq-item[open] {
-        border-color: var(--border-brass);
-      }
-
-      .faq-item summary {
-        list-style: none;
-        cursor: pointer;
-        padding: 14px 16px;
-        font-family: var(--font-serif);
-        font-size: 0.98rem;
-        font-weight: 700;
-        color: var(--text);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-
-      .faq-item summary::-webkit-details-marker {
-        display: none;
-      }
-
-      .faq-item summary::after {
-        content: "+";
-        font-family: var(--font-mono);
-        font-size: 1.05rem;
-        color: var(--primary);
-        flex-shrink: 0;
-      }
-
-      .faq-item[open] summary::after {
-        content: "−";
-      }
-
-      .faq-item p {
-        margin: 0;
-        padding: 0 16px 14px;
-        font-size: 0.86rem;
-        line-height: 1.6;
-        color: var(--text-muted);
-        border-top: 1px solid var(--border-subtle);
-        padding-top: 12px;
-      }
-
-      .guide-footer {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 14px 24px;
-        background: var(--surface);
-        border-top: 1px solid var(--border);
-        font-size: 0.76rem;
-        color: var(--text-muted);
-      }
-
-      .guide-footer a {
-        color: var(--primary);
-        text-decoration: underline;
-      }
-
-      @media (max-width: 900px) {
-        .guide-wrap {
-          padding: 20px 14px 48px;
-        }
-        .guide-hero-grid {
-          grid-template-columns: 1fr;
-          gap: 20px;
-        }
-        .visual-cards-grid {
-          grid-template-columns: 1fr;
-        }
-        .playbook-steps {
-          grid-template-columns: 1fr;
-        }
-        .guide-footer {
-          justify-content: center;
-          text-align: center;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="./guide.css" />
   </head>
   <body class="guide-page">
+    <a href="#guide-title" class="skip-link">Skip to guide content</a>
     <header class="topbar" role="banner">
       <div class="brand-group">
-        <a href="./index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit;">
+        <a href="./index.html" class="brand-home-link">
           <div class="logo-mark" aria-hidden="true">
             <!-- Bespoke Cartographer's Compass Shield & Torch Insignia -->
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="28" height="28" fill="none" aria-label="GridWallVTT Cartographer Logo">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
               <rect x="2" y="2" width="32" height="32" rx="7" fill="#1B1815" stroke="#362F28" stroke-width="1.5" />
               <path d="M12 3v30M24 3v30M3 12h30M3 24h30" stroke="#54493E" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 2" />
               <path d="M7 29V11h14v8h8v10" stroke="#D4A24C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -720,7 +174,7 @@
       <section class="guide-hero-grid" aria-labelledby="guide-title">
         <div class="guide-hero-copy">
           <span class="guide-eyebrow">Cartographer's Field Manual · Foundry VTT &amp; .dd2vtt</span>
-          <h1 id="guide-title">
+          <h1 id="guide-title" tabindex="-1">
             Fix Battlemap <span class="brass-highlight">Grid Drift</span> in Foundry VTT &amp; <code>.dd2vtt</code>
           </h1>
           <p class="guide-lead">
@@ -762,21 +216,15 @@
                 </linearGradient>
               </defs>
 
-              <!-- Background Canvas -->
               <rect width="520" height="264" fill="#12100E" />
 
               <!-- LEFT HALF: DRIFTED 71.3px MAP -->
               <rect x="12" y="12" width="238" height="240" rx="6" fill="#1A1613" stroke="#362F28" />
-              <!-- Painted room floor tiles -->
               <rect x="28" y="54" width="206" height="170" fill="#2A241E" stroke="#54493E" stroke-width="2" />
-              <!-- Original room grid (71.3px scaled -> 44px steps) -->
               <path d="M72 54v170M116 54v170M160 54v170M204 54v170M28 98h206M28 142h206M28 186h206" stroke="#54493E" stroke-opacity="0.55" stroke-width="1" />
-              <!-- Drifted VTT Overlay (shifted progressively right & down!) -->
               <path d="M64 54v170M104 54v170M144 54v170M184 54v170M224 54v170M28 92h206M28 132h206M28 172h206M28 212h206" stroke="#C2433B" stroke-opacity="0.82" stroke-width="1.2" stroke-dasharray="4 3" />
-              <!-- Misaligned token straddling wall -->
               <circle cx="224" cy="172" r="14" fill="rgba(194,67,59,0.28)" stroke="#E56B63" stroke-width="1.8" />
               <text x="224" y="176" text-anchor="middle" fill="#F3ECE0" font-family="ui-monospace, monospace" font-size="9" font-weight="700">PC</text>
-              <!-- Drift callout -->
               <rect x="24" y="22" width="144" height="22" rx="4" fill="rgba(194,67,59,0.2)" stroke="#C2433B" />
               <text x="33" y="36" fill="#F8A8A2" font-family="ui-monospace, monospace" font-size="10" font-weight="700">BEFORE · 71.3px DRIFT</text>
               <text x="28" y="241" fill="#ACA192" font-family="ui-monospace, monospace" font-size="10">+26px token offset by Room 4</text>
@@ -788,25 +236,18 @@
 
               <!-- RIGHT HALF: SNAPPED 70.0px FOUNDRY EXACT -->
               <rect x="270" y="12" width="238" height="240" rx="6" fill="#1A1613" stroke="#D4A24C" stroke-opacity="0.65" />
-              <!-- Stone dungeon chamber -->
               <rect x="286" y="54" width="206" height="170" fill="#2A241E" />
-              <!-- Warm raycast torch glow -->
               <circle cx="388" cy="136" r="88" fill="url(#bpTorch)" />
-              <!-- Exact locked 70px grid -->
               <path d="M327 54v170M368 54v170M409 54v170M450 54v170M286 96h206M286 138h206M286 180h206" stroke="#D4A24C" stroke-opacity="0.45" stroke-width="1" />
-              <!-- Crisp Brass Vector Walls + Open Green Door + Blue Window -->
               <path d="M286 54h206v170H286V54Z" stroke="#D4A24C" stroke-width="2.4" />
               <line x1="286" y1="96" x2="286" y2="138" stroke="#3FB984" stroke-width="3.2" stroke-dasharray="5 3" />
               <line x1="409" y1="224" x2="450" y2="224" stroke="#58A6FF" stroke-width="3.2" stroke-dasharray="4 3" />
-              <!-- Caliper Handles A & B locked to exact grid intersections -->
               <rect x="327" y="96" width="123" height="84" stroke="#D4A24C" stroke-width="1.5" stroke-dasharray="5 4" />
               <circle cx="327" cy="96" r="8" fill="#D4A24C" stroke="#14100B" stroke-width="1.6" />
               <text x="327" y="99.5" text-anchor="middle" fill="#14100B" font-family="-apple-system, sans-serif" font-size="9" font-weight="800">A</text>
               <circle cx="450" cy="180" r="8" fill="#D4A24C" stroke="#14100B" stroke-width="1.6" />
               <text x="450" y="183.5" text-anchor="middle" fill="#14100B" font-family="-apple-system, sans-serif" font-size="9" font-weight="800">B</text>
-              <!-- Center Torch Token -->
               <circle cx="388" cy="136" r="6" fill="#F5A623" stroke="#FFFFFF" stroke-width="1.5" />
-              <!-- Exact callout -->
               <rect x="282" y="22" width="150" height="22" rx="4" fill="rgba(62,142,110,0.2)" stroke="#3E8E6E" />
               <text x="291" y="36" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="10" font-weight="700">AFTER · 70.0px EXACT</text>
               <text x="286" y="241" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="10">0.00px drift · Walls &amp; Doors synced</text>
@@ -868,7 +309,7 @@
           </div>
           <h2>Export .dd2vtt &amp; Foundry JSON</h2>
           <p>
-            Download norm-compliant Universal VTT (<code>.dd2vtt</code>) for Foundry, Roll20 &amp; Owlbear Rodeo, or native Foundry v12/v13 Scene JSON with walls, doors, windows &amp; lights ready.
+            Download standards-compliant Universal VTT (<code>.dd2vtt</code>) for Foundry, Roll20 &amp; Owlbear Rodeo, or native Foundry v12/v13 Scene JSON with walls, doors, windows &amp; lights ready.
           </p>
         </article>
       </section>
@@ -900,31 +341,31 @@
         </p>
 
         <div tabindex="0" role="region" aria-labelledby="compare-caption" class="table-wrapper">
-          <table class="table-comparison">
+          <table class="table-comparison" style="--label-2: 'Grid Alignment'; --label-3: 'Image Quality &amp; Size'; --label-4: 'VTT Walls &amp; Doors';">
             <caption id="compare-caption">Grid Alignment &amp; VTT Prep Workflow Comparison</caption>
             <thead>
               <tr>
-                <th>Method</th>
-                <th>Grid Alignment</th>
-                <th>Image Quality &amp; Size</th>
-                <th>VTT Walls &amp; Doors</th>
+                <th scope="col">Method</th>
+                <th scope="col">Grid Alignment</th>
+                <th scope="col">Image Quality &amp; Size</th>
+                <th scope="col">VTT Walls &amp; Doors</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th>Foundry Built-in Grid Scale</th>
+                <th scope="row">Foundry Built-in Grid Scale</th>
                 <td>Cannot correct fractional cell widths or uneven outer margins cleanly.</td>
                 <td>Uncompressed 15–35 MB PNG causes slow player loads.</td>
                 <td>45+ minutes of manual point-by-point walling.</td>
               </tr>
               <tr>
-                <th>Photoshop / GIMP Resize</th>
+                <th scope="row">Photoshop / GIMP Resize</th>
                 <td>Distorts when painted borders or title banners shift the true origin.</td>
                 <td>Softens crisp inked grid lines without margin trimming.</td>
                 <td>None — flat image only.</td>
               </tr>
               <tr class="row-highlight">
-                <th>GridWallVTT Workbench</th>
+                <th scope="row">GridWallVTT Workbench</th>
                 <td><strong>0.00px edge error</strong> via 2-point multi-square caliper snap.</td>
                 <td>Crisp pixel-fit resampling + live 60–80% WebP compression.</td>
                 <td><strong>Instant .dd2vtt &amp; Foundry v12/v13 JSON</strong> with doors &amp; lights.</td>
@@ -1002,16 +443,40 @@
             </p>
           </details>
         </div>
+
+        <nav class="related-guides" aria-label="More Cartographer Field Guides">
+          <h2 class="related-guides-heading">More Cartographer Field Guides</h2>
+          <div class="related-grid">
+            <a href="./roll20-battlemap-grid-alignment-fixer.html" class="related-card">
+              <span class="related-card-tag">Roll20 &amp; Owlbear</span>
+              <span class="related-card-title">Fix Misaligned Roll20 &amp; Owlbear Grids in 10 Seconds</span>
+              <span class="related-card-desc">Lock crooked maps to 70px/140px and beat Roll20's 5MB–10MB upload cap with crisp WebP.</span>
+            </a>
+            <a href="./pdf-to-foundry-vtt-battlemap-extractor.html" class="related-card">
+              <span class="related-card-tag">Adventure PDFs</span>
+              <span class="related-card-title">Extract Battlemaps from Adventure PDFs (100% Offline)</span>
+              <span class="related-card-desc">Pull full-resolution maps from Paizo &amp; 5e module PDFs with zero server uploads.</span>
+            </a>
+            <a href="./convert-dungeon-map-to-dd2vtt-universal-vtt.html" class="related-card">
+              <span class="related-card-tag">Auto-Walls &amp; .dd2vtt</span>
+              <span class="related-card-title">Convert Any Dungeon Map to Universal VTT (.dd2vtt)</span>
+              <span class="related-card-desc">Turn flat Dyson Logos, Watabou &amp; Patreon PNGs into walled VTT scenes in seconds.</span>
+            </a>
+          </div>
+        </nav>
       </article>
     </main>
 
     <footer class="guide-footer">
       <span>GridWallVTT — Atmospheric Cartographer's Workbench · 100% Offline &amp; Zero-Upload</span>
-      <span>
-        <a href="./index.html">Open Studio</a> ·
-        <a href="./index.html?demo=1">Sunken Crypt Demo</a> ·
+      <nav class="guide-footer-nav" aria-label="Footer Links">
+        <a href="./index.html">Open Studio</a>
+        <a href="./index.html?demo=1">Sunken Crypt Demo</a>
         <a href="./index.html?demo=tavern">71.3px Drift Demo</a>
-      </span>
+        <a href="./roll20-battlemap-grid-alignment-fixer.html">Roll20 Grid Fixer</a>
+        <a href="./pdf-to-foundry-vtt-battlemap-extractor.html">PDF Extractor</a>
+        <a href="./convert-dungeon-map-to-dd2vtt-universal-vtt.html">Map to .dd2vtt</a>
+      </nav>
     </footer>
   </body>
 </html>

@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"
+    />
+    <title>Fix Misaligned Roll20 &amp; Owlbear Rodeo Battlemap Grids in 10 Seconds — GridWallVTT</title>
+    <meta
+      name="description"
+      content="Fix crooked Roll20 &amp; Owlbear Rodeo battlemap grids in 10 seconds without fighting Align to Grid. Lock drifting 71.3px Patreon maps to exact 70px or 140px cells and shrink PNGs under Roll20's 5MB–10MB upload limit offline."
+    />
+    <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/roll20-battlemap-grid-alignment-fixer.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="GridWallVTT" />
+    <meta property="og:title" content="Fix Misaligned Roll20 &amp; Owlbear Rodeo Battlemap Grids in 10 Seconds" />
+    <meta
+      property="og:description"
+      content="Stop fighting Roll20's Align to Grid tool. Snap drifting 71.3px maps to exact 70px/140px squares and compress heavy PNGs under Roll20's 5MB–10MB limit — 100% offline."
+    />
+    <meta property="og:url" content="https://santoro-capital-ug.github.io/gridwallvtt/roll20-battlemap-grid-alignment-fixer.html" />
+    <meta property="og:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing 60fps raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Fix Misaligned Roll20 &amp; Owlbear Rodeo Battlemap Grids in 10 Seconds" />
+    <meta
+      name="twitter:description"
+      content="Lock drifting Patreon &amp; Reddit maps to exact 70px Roll20 or 140px Owlbear Rodeo squares and beat the 5MB–10MB upload cap. 100% offline."
+    />
+    <meta name="twitter:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "headline": "Fix Misaligned Roll20 & Owlbear Rodeo Battlemap Grids in 10 Seconds",
+          "description": "How Dungeon Masters eliminate grid drift in Roll20 and Owlbear Rodeo by snapping uneven fractional battlemap cells to exact 70px or 140px grids and compressing heavy PNGs to WebP offline.",
+          "url": "https://santoro-capital-ug.github.io/gridwallvtt/roll20-battlemap-grid-alignment-fixer.html",
+          "image": "https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png",
+          "publisher": {
+            "@type": "Organization",
+            "name": "GridWallVTT"
+          }
+        },
+        {
+          "@type": "HowTo",
+          "name": "How to Align Any Battlemap Grid for Roll20 & Owlbear Rodeo in 10 Seconds",
+          "description": "Measure 5 to 8 grid squares on a crooked map, snap every cell to exact 70px (Roll20) or 140px (Owlbear Rodeo), trim uneven borders, and export lightweight WebP or .dd2vtt offline.",
+          "totalTime": "PT10S",
+          "tool": [
+            {
+              "@type": "HowToTool",
+              "name": "GridWallVTT Offline Browser Studio"
+            }
+          ],
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Drop Your Drifting Map Locally",
+              "text": "Open GridWallVTT in your browser and drop your PNG, JPG, or WebP battlemap. Everything stays on your computer with zero server uploads."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Span Handles A and B Across 5 to 8 Squares",
+              "text": "Select Snap Grid (key 1) and drop brass handles A and B onto grid line intersections spanning 5 to 8 squares horizontally and vertically."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Choose 70px for Roll20 or 140px for Owlbear Rodeo",
+              "text": "Pick 70 px (Roll20 / Standard) or 140 px (HD / Owlbear), keep Crop to exact cells checked to strip uneven outer margins, and click Snap Grid & Optimize WebP."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 4,
+              "name": "Drop Into Roll20 or Owlbear With Exact Cell Counts",
+              "text": "Download the optimized WebP image (usually 60 to 80 percent smaller than PNG) or .dd2vtt bundle and set your Roll20 page or Owlbear map dimensions to the exact reported grid count — zero stretch-handle guesswork."
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Why does Roll20's built-in Align to Grid tool still drift on the right side of my map?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Roll20's Align to Grid box only samples a 3x3 patch and stretches the full image using coarse rounding. If the original map has fractional 71.3px cells or an uneven 13px decorative margin, tiny rounding errors compound across 20 to 30 squares until tokens straddle stone walls."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What pixel-per-grid size should I use for Roll20 vs. Owlbear Rodeo?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Roll20's native unit size is 70 pixels per square (70px), which keeps maps crisp while staying comfortably under Roll20's 5MB free or 10MB Pro upload cap. Owlbear Rodeo handles high-resolution WebP effortlessly, so 140px per square gives razor-sharp zoom detail without lag."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Will this shrink my 20MB Patreon PNG under Roll20's 5MB / 10MB upload limit?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. GridWallVTT includes a live WebP Compression slider with real-time byte savings right inside the calibration panel. Most 15MB to 30MB Patreon PNGs shrink by 65% to 85% into crisp 1MB to 3MB WebP files that upload into Roll20 instantly."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does GridWallVTT upload my Patreon or Roll20 maps to the cloud?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Never. GridWallVTT runs 100% locally in your browser with a strict Content Security Policy (connect-src 'none') that blocks all outbound network requests. Your paid Patreon and module maps never leave your computer."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body class="guide-page">
+    <a href="#guide-title" class="skip-link">Skip to guide content</a>
+    <header class="topbar" role="banner">
+      <div class="brand-group">
+        <a href="./index.html" class="brand-home-link">
+          <div class="logo-mark" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="7" fill="#1B1815" stroke="#362F28" stroke-width="1.5" />
+              <path d="M12 3v30M24 3v30M3 12h30M3 24h30" stroke="#54493E" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 2" />
+              <path d="M7 29V11h14v8h8v10" stroke="#D4A24C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="7" cy="11" r="1.6" fill="#F3ECE0" />
+              <circle cx="21" cy="11" r="1.6" fill="#F3ECE0" />
+              <circle cx="21" cy="19" r="1.6" fill="#F3ECE0" />
+              <circle cx="29" cy="19" r="1.6" fill="#F3ECE0" />
+              <circle cx="16" cy="20" r="4" fill="url(#r20LogoGlow)" />
+              <circle cx="16" cy="20" r="2.2" fill="#D96B27" />
+              <circle cx="16" cy="20" r="1.0" fill="#F3ECE0" />
+              <path d="M16 14v-2M16 26v2M10 20H8M22 20h2" stroke="#E3B664" stroke-width="1.2" stroke-linecap="round" opacity="0.8" />
+              <defs>
+                <radialGradient id="r20LogoGlow" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0%" stop-color="#D96B27" stop-opacity="0.85" />
+                  <stop offset="60%" stop-color="#D4A24C" stop-opacity="0.3" />
+                  <stop offset="100%" stop-color="#D4A24C" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-row">
+              <span class="brand-name">GridWallVTT</span>
+              <span class="badge badge-trust">🔒 Zero-Upload · 100% Offline</span>
+            </div>
+            <p class="brand-tagline">
+              Cartographer's Field Guide · Roll20 &amp; Owlbear Rodeo Battlemap Grid Fixer
+            </p>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="./index.html?demo=tavern" class="btn btn-demo">🍺 71.3px Drift Demo</a>
+        <a href="./index.html?demo=1" class="btn btn-demo">🏰 Sunken Crypt Demo</a>
+        <a href="./index.html" class="btn btn-accent">⚡ Open Studio</a>
+        <a href="https://santorocapital.gumroad.com/l/gridwallvtt-pro" target="_blank" rel="noopener noreferrer" class="btn btn-pro">✦ Unlock Pro ($15)</a>
+      </div>
+    </header>
+
+    <main class="guide-wrap">
+      <!-- Above-the-Fold Hero Split -->
+      <section class="guide-hero-grid" aria-labelledby="guide-title">
+        <div class="guide-hero-copy">
+          <span class="guide-eyebrow">Roll20 &amp; Owlbear Rodeo · 10-Second Grid Fixer</span>
+          <h1 id="guide-title" tabindex="-1">
+            Fix Misaligned <span class="brass-highlight">Roll20 &amp; Owlbear Rodeo</span> Battlemap Grids in 10 Seconds
+          </h1>
+          <p class="guide-lead">
+            <strong>In plain terms:</strong> Roll20's built-in "Align to Grid" box drifts because Patreon &amp; Reddit maps hide uneven borders and 71.3px fractional squares. Drop your map into GridWallVTT, drag two brass handles across 5 squares, lock every tile to exact <strong>70px (Roll20)</strong> or <strong>140px (Owlbear)</strong>, and compress bloated 20MB PNGs under Roll20's upload cap — 100% offline.
+          </p>
+          <div class="guide-hero-actions">
+            <a href="./index.html?demo=tavern" class="btn btn-primary">
+              🍺 Fix the 71.3px Drifted Tavern Live →
+            </a>
+            <a href="./index.html?demo=1" class="btn btn-accent">
+              🏰 Try Sunken Crypt Auto-Wall Demo
+            </a>
+          </div>
+          <div class="guide-meta-strip">
+            <span>⚡ 10-Second Grid Lock</span>
+            <span>📦 Beats Roll20 5MB/10MB Cap</span>
+            <span>🔒 100% Local · Zero Uploads</span>
+          </div>
+        </div>
+
+        <!-- Bespoke Roll20 & Owlbear Grid Fix Blueprint SVG -->
+        <aside class="blueprint-card" aria-label="Roll20 and Owlbear Rodeo grid alignment and file size comparison diagram">
+          <div class="blueprint-head">
+            <span class="blueprint-title">Roll20 70px &amp; Owlbear 140px Snap</span>
+            <span class="badge badge-trust">−78% WebP Size</span>
+          </div>
+          <div class="blueprint-stage">
+            <svg class="blueprint-svg" viewBox="0 0 520 264" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before and after comparison showing a Roll20 Align to Grid failure with an 18.4 MB PNG and crooked border on the left, transformed into an exact 70px Roll20 and 140px Owlbear map at 1.9 MB WebP with 0.00px edge error on the right">
+              <defs>
+                <linearGradient id="r20Div" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D4A24C" stop-opacity="0.2" />
+                  <stop offset="50%" stop-color="#D4A24C" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#D4A24C" stop-opacity="0.2" />
+                </linearGradient>
+                <radialGradient id="r20Glow" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0%" stop-color="#D4A24C" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#12100E" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <rect width="520" height="264" fill="#12100E" />
+
+              <!-- LEFT: ROLL20 ALIGN-TO-GRID FAIL -->
+              <rect x="12" y="12" width="238" height="240" rx="6" fill="#1A1613" stroke="#362F28" />
+              <!-- Uneven parchment margin -->
+              <rect x="24" y="54" width="214" height="162" fill="#211C17" stroke="#54493E" stroke-dasharray="3 2" />
+              <!-- Crooked inner tavern floor offset by 13px margin -->
+              <rect x="37" y="64" width="192" height="142" fill="#2E261E" stroke="#6E5B48" stroke-width="1.5" />
+              <!-- True painted squares -->
+              <path d="M76 64v142M115 64v142M154 64v142M193 64v142M37 100h192M37 136h192M37 172h192" stroke="#7A6855" stroke-opacity="0.55" stroke-width="1" />
+              <!-- Roll20 stretched 3x3 red overlay drifting off! -->
+              <path d="M58 54v162M93 54v162M128 54v162M163 54v162M198 54v162M24 89h214M24 124h214M24 159h214M24 194h214" stroke="#E56B63" stroke-opacity="0.78" stroke-width="1.2" stroke-dasharray="4 3" />
+              <!-- Red warning pill -->
+              <rect x="24" y="22" width="170" height="22" rx="4" fill="rgba(194,67,59,0.22)" stroke="#C2433B" />
+              <text x="33" y="36" fill="#F8A8A2" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">ROLL20 3×3 ALIGN DRIFT</text>
+              <!-- Oversize file tag -->
+              <rect x="24" y="224" width="152" height="18" rx="4" fill="rgba(194,67,59,0.16)" />
+              <text x="30" y="236" fill="#F8A8A2" font-family="ui-monospace, monospace" font-size="9.2" font-weight="700">18.4 MB PNG · OVER 10MB CAP</text>
+
+              <!-- CENTER DIVIDER -->
+              <line x1="260" y1="16" x2="260" y2="248" stroke="url(#r20Div)" stroke-width="1.5" />
+              <circle cx="260" cy="132" r="13" fill="#1B1815" stroke="#D4A24C" stroke-width="1.5" />
+              <text x="260" y="136" text-anchor="middle" fill="#D4A24C" font-family="-apple-system, sans-serif" font-size="12" font-weight="700">→</text>
+
+              <!-- RIGHT: EXACT 70px / 140px TRIMMED & WEBP -->
+              <rect x="270" y="12" width="238" height="240" rx="6" fill="#1A1613" stroke="#D4A24C" stroke-opacity="0.65" />
+              <!-- Clean exact cropped room (zero margin!) -->
+              <rect x="284" y="54" width="210" height="162" fill="#2E261E" />
+              <circle cx="389" cy="135" r="78" fill="url(#r20Glow)" />
+              <!-- Razor-exact 5x4 snapped grid (42px x 40.5px preview scale) -->
+              <path d="M326 54v162M368 54v162M410 54v162M452 54v162M284 94.5h210M284 135h210M284 175.5h210" stroke="#D4A24C" stroke-opacity="0.62" stroke-width="1.1" />
+              <rect x="284" y="54" width="210" height="162" stroke="#D4A24C" stroke-width="2" />
+              <!-- Caliper handles A & B -->
+              <rect x="326" y="94.5" width="126" height="81" stroke="#3FB984" stroke-width="1.5" stroke-dasharray="5 3" />
+              <circle cx="326" cy="94.5" r="8" fill="#D4A24C" stroke="#14100B" stroke-width="1.5" />
+              <text x="326" y="98" text-anchor="middle" fill="#14100B" font-family="-apple-system, sans-serif" font-size="9" font-weight="800">A</text>
+              <circle cx="452" cy="175.5" r="8" fill="#D4A24C" stroke="#14100B" stroke-width="1.5" />
+              <text x="452" y="179" text-anchor="middle" fill="#14100B" font-family="-apple-system, sans-serif" font-size="9" font-weight="800">B</text>
+              <!-- Crisp centered player token -->
+              <circle cx="389" cy="115" r="12" fill="rgba(63,185,132,0.28)" stroke="#3FB984" stroke-width="1.8" />
+              <text x="389" y="118.5" text-anchor="middle" fill="#F3ECE0" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700">PC</text>
+              <!-- Success badge -->
+              <rect x="284" y="22" width="174" height="22" rx="4" fill="rgba(62,142,110,0.2)" stroke="#3E8E6E" />
+              <text x="292" y="36" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">70px / 140px EXACT CROP</text>
+              <rect x="284" y="224" width="176" height="18" rx="4" fill="rgba(62,142,110,0.16)" />
+              <text x="290" y="236" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="9.2" font-weight="700">1.9 MB WebP · 0.00px DRIFT</text>
+            </svg>
+          </div>
+          <div class="blueprint-footer">
+            <span class="blueprint-readout">
+              <span class="dot-emerald" aria-hidden="true"></span>
+              Exact 16×12 cells · Zero Roll20 stretch handles · Instant load
+            </span>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 3-Step Visual Summary Cards -->
+      <section class="visual-cards-grid" aria-label="Three-step Roll20 and Owlbear grid alignment summary">
+        <article class="visual-guide-card">
+          <div class="vc-top">
+            <div class="vc-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#D4A24C" stroke-width="2" stroke-linecap="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 2" />
+                <circle cx="7" cy="7" r="2.2" fill="#D4A24C" />
+                <circle cx="17" cy="17" r="2.2" fill="#D4A24C" />
+              </svg>
+            </div>
+            <span class="vc-step">Step 01 · Measure 5–8 Sq</span>
+          </div>
+          <h2>Lock 70px (Roll20) or 140px (Owlbear)</h2>
+          <p>
+            Place brass handles <strong>A</strong> and <strong>B</strong> across 5 to 8 grid squares to cancel hand-drag error and trim off crooked parchment borders automatically.
+          </p>
+        </article>
+
+        <article class="visual-guide-card">
+          <div class="vc-top">
+            <div class="vc-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#D96B27" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+            </div>
+            <span class="vc-step">Step 02 · Compress WebP</span>
+          </div>
+          <h2>Beat Roll20's 5MB / 10MB Cap</h2>
+          <p>
+            Shrink heavy 20MB Patreon PNGs by up to 80% with a live byte-savings readout — crisp enough to read floor runes, light enough to load in under a second.
+          </p>
+        </article>
+
+        <article class="visual-guide-card">
+          <div class="vc-top">
+            <div class="vc-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#3FB984" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20V6h10v6h6v8" stroke="#D4A24C" />
+                <circle cx="11" cy="14" r="3" fill="#D96B27" stroke="#F3ECE0" stroke-width="1.3" />
+              </svg>
+            </div>
+            <span class="vc-step">Step 03 · Optional Walls</span>
+          </div>
+          <h2>Export WebP or .dd2vtt Walls</h2>
+          <p>
+            Need a flat aligned image for Roll20's Map Layer or Owlbear? Download the exact-grid <code>.webp</code>. Want dynamic walls &amp; doors too? Export <code>.dd2vtt</code> in one click.
+          </p>
+        </article>
+      </section>
+
+      <!-- Practical Cartographer Manual -->
+      <article class="guide-article">
+        <h2>1. Why Roll20's "Align to Grid" Tool Keeps Breaking Your Battlemaps</h2>
+        <p>
+          Every Roll20 and Owlbear Rodeo Game Master has lost twenty minutes dragging corner handles on the Map Layer: you line up the upper-left corner of a tavern, glance at the far kitchen wall, and the grid is half a square off. Stretching the right edge fixes the kitchen — and breaks the entrance!
+        </p>
+        <ul>
+          <li><strong>Uneven Decorative Borders:</strong> Artists often leave 9 to 25 pixels of faded parchment, frame trim, or watermarks around the map edge, shifting square #1 off the top-left corner.</li>
+          <li><strong>Fractional Grid Cells (71.3px, 72.4px, 142.7px):</strong> Scaling a map to fit a PDF page or Reddit upload limit turns crisp 70px squares into awkward decimals. Roll20's 3×3 "Align to Grid" box amplifies any 1-pixel drag mistake across the whole battlefield.</li>
+          <li><strong>The 5MB / 10MB Roll20 Upload Wall:</strong> Even if you resize a 4K PNG in an image editor, Roll20 rejects files over 5MB (Free) or 10MB (Plus/Pro), forcing you to open a separate compressor anyway.</li>
+        </ul>
+
+        <div class="callout">
+          <p>
+            <strong>The Exact Roll20 Dimension Trick:</strong> Once GridWallVTT crops your map to exact whole cells at <code>70px</code> per square, you never need to touch Roll20's "Align to Grid" tool again. Just right-click the map in Roll20 → <em>Advanced → Set Dimensions</em> and enter the exact grid size GridWallVTT shows in the toolbar:
+          </p>
+          <div class="formula-block">
+            Example: 16×12 cells @ 70px = 1,120 × 840 px → Roll20 Map Layer: 16 Units × 12 Units (0.00px drift!)
+          </div>
+        </div>
+
+        <h2>2. Comparing Roll20 &amp; Owlbear Grid Alignment Methods</h2>
+        <div tabindex="0" role="region" aria-labelledby="r20-compare-caption" class="table-wrapper">
+          <table class="table-comparison" style="--label-2: 'Grid Accuracy'; --label-3: 'Roll20 Upload Cap'; --label-4: 'Borders &amp; Walls';">
+            <caption id="r20-compare-caption">Roll20 &amp; Owlbear Rodeo Grid Fix Workflow Comparison</caption>
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col">Grid Accuracy</th>
+                <th scope="col">Roll20 Upload Cap</th>
+                <th scope="col">Borders &amp; Walls</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Roll20 "Align to Grid" (3×3)</th>
+                <td>Drifts 15–30px on large maps with fractional cells.</td>
+                <td>Rejects 15–35 MB PNGs outright.</td>
+                <td>Cannot trim uneven margins; manual walling later.</td>
+              </tr>
+              <tr>
+                <th scope="row">Owlbear Rodeo Manual Grid</th>
+                <td>Requires nudging column/row decimals per map every upload.</td>
+                <td>Heavy PNGs slow mobile/tablet player loads.</td>
+                <td>Leaves crooked edges unless pre-cropped externally.</td>
+              </tr>
+              <tr>
+                <th scope="row">Photoshop / GIMP + TinyPNG</th>
+                <td>Two separate tools; manual pixel math required.</td>
+                <td>Requires uploading commercial maps to cloud compressors.</td>
+                <td>No walls, doors, or VTT lighting support.</td>
+              </tr>
+              <tr class="row-highlight">
+                <th scope="row">GridWallVTT Workbench</th>
+                <td><strong>0.00px edge error</strong> locked to exact 70px or 140px squares.</td>
+                <td><strong>Instant offline WebP</strong> shrinks maps 60–80% below 5MB.</td>
+                <td><strong>Auto-crops margins</strong> + optional <code>.dd2vtt</code> walls &amp; doors.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>3. Step-by-Step: Perfect Roll20 &amp; Owlbear Alignment in 10 Seconds</h2>
+        <div class="playbook-steps">
+          <div class="step-card">
+            <h3>1. Load Your Battlemap Locally</h3>
+            <p>
+              Drop any Patreon, Inkarnate, or Reddit battlemap straight onto the workbench — or click <strong>Demo: 71.3px Drift Tavern</strong> to test the exact problem right now with zero signup.
+            </p>
+          </div>
+          <div class="step-card">
+            <h3>2. Place Handles A &amp; B Across 5–8 Squares</h3>
+            <p>
+              Press <code>1</code> (Snap Grid) and place brass handles <strong>A</strong> and <strong>B</strong> on two painted grid intersections 5–8 squares apart. Set <strong>Cols</strong> and <strong>Rows</strong> to match the squares inside the box.
+            </p>
+          </div>
+          <div class="step-card">
+            <h3>3. Pick 70px (Roll20) or 140px (Owlbear)</h3>
+            <p>
+              Select <code>70 px (Roll20 / Std)</code> or <code>140 px (HD / Owlbear)</code>, keep <strong>Crop to exact cells</strong> checked, check your live WebP file size savings, and press <strong>Snap Grid &amp; Optimize WebP</strong>.
+            </p>
+          </div>
+          <div class="step-card">
+            <h3>4. Drop Into Roll20 or Owlbear</h3>
+            <p>
+              Click <strong>Download Optimized .webp Image</strong> (or export <code>.dd2vtt</code> if you traced walls). In Roll20 or Owlbear, set the grid dimensions to the exact column × row count shown in the top bar — every square snaps cleanly wall-to-wall.
+            </p>
+          </div>
+        </div>
+
+        <section class="cta-box" aria-label="Try the 71.3px drifted tavern demo">
+          <h3>Test 10-Second Grid Snapping on Our Real 71.3px Drifted Tavern</h3>
+          <p>
+            See fractional grid drift vanish live in your browser. Free forever for encounter maps up to 20×20 squares — zero uploads, zero account, works 100% offline.
+          </p>
+          <div class="btn-cta-group">
+            <a href="./index.html?demo=tavern" class="btn btn-primary">
+              🍺 Open 71.3px Drift Tavern Demo →
+            </a>
+            <a href="./index.html?demo=1" class="btn btn-accent">
+              🏰 Open Sunken Crypt Demo
+            </a>
+            <a href="https://santorocapital.gumroad.com/l/gridwallvtt-pro" target="_blank" rel="noopener noreferrer" class="btn btn-pro">
+              ✦ Unlock Unlimited Pro ($15)
+            </a>
+          </div>
+        </section>
+
+        <h2>4. Roll20 &amp; Owlbear Rodeo FAQ</h2>
+        <div class="faq-stack">
+          <details class="faq-item" open>
+            <summary>Why does Roll20's "Align to Grid" still drift across big dungeon maps?</summary>
+            <p>
+              Roll20's 3×3 selection box magnifies even a 1-pixel placement mistake across 30+ squares, and cannot crop uneven 10–20px decorative borders. Measuring across 5–8 squares in GridWallVTT and cropping to exact whole integer cells eliminates edge drift completely.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Should I export 70px or 140px for Owlbear Rodeo vs. Roll20?</summary>
+            <p>
+              Choose <strong>70 px</strong> for Roll20 so your map matches Roll20's 70px unit grid natively and stays tiny under the 5MB/10MB upload limit. Choose <strong>140 px</strong> for Owlbear Rodeo 2.0 to enjoy sharp zoomed-in detail with lightweight WebP loading.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does Roll20 support WebP battlemaps exported from GridWallVTT?</summary>
+            <p>
+              <strong>Yes!</strong> Roll20, Owlbear Rodeo, and Foundry VTT all support <code>.webp</code> natively. Switching from uncompressed Patreon PNG to 82% quality WebP typically cuts file sizes by 65% to 85% with virtually zero visible difference on the tabletop.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Are my maps uploaded to a server when I align or compress them?</summary>
+            <p>
+              <strong>Never.</strong> GridWallVTT runs 100% inside your browser with a strict <code>connect-src 'none'</code> security policy that physically blocks outbound uploads. Even if you unplug your Wi-Fi, grid alignment and WebP export work at full speed.
+            </p>
+          </details>
+        </div>
+
+        <nav class="related-guides" aria-label="More Cartographer Field Guides">
+          <h2 class="related-guides-heading">More Cartographer Field Guides</h2>
+          <div class="related-grid">
+            <a href="./fix-battlemap-grid-drift-foundry-dd2vtt.html" class="related-card">
+              <span class="related-card-tag">Foundry VTT</span>
+              <span class="related-card-title">Fix Battlemap Grid Drift in Foundry VTT &amp; .dd2vtt</span>
+              <span class="related-card-desc">Complete 60-second prep workflow for Foundry v12/v13 scenes, walls &amp; torchlight.</span>
+            </a>
+            <a href="./pdf-to-foundry-vtt-battlemap-extractor.html" class="related-card">
+              <span class="related-card-tag">Adventure PDFs</span>
+              <span class="related-card-title">Extract Battlemaps from Adventure PDFs (100% Offline)</span>
+              <span class="related-card-desc">Pull full-resolution maps from Paizo &amp; 5e module PDFs with zero server uploads.</span>
+            </a>
+            <a href="./convert-dungeon-map-to-dd2vtt-universal-vtt.html" class="related-card">
+              <span class="related-card-tag">Auto-Walls &amp; .dd2vtt</span>
+              <span class="related-card-title">Convert Any Dungeon Map to Universal VTT (.dd2vtt)</span>
+              <span class="related-card-desc">Turn flat Dyson Logos, Watabou &amp; Patreon PNGs into walled VTT scenes in seconds.</span>
+            </a>
+          </div>
+        </nav>
+      </article>
+    </main>
+
+    <footer class="guide-footer">
+      <span>GridWallVTT — Atmospheric Cartographer's Workbench · 100% Offline &amp; Zero-Upload</span>
+      <nav class="guide-footer-nav" aria-label="Footer Links">
+        <a href="./index.html">Open Studio</a>
+        <a href="./index.html?demo=tavern">71.3px Drift Demo</a>
+        <a href="./index.html?demo=1">Sunken Crypt Demo</a>
+        <a href="./fix-battlemap-grid-drift-foundry-dd2vtt.html">Foundry Grid Drift</a>
+        <a href="./pdf-to-foundry-vtt-battlemap-extractor.html">PDF Extractor</a>
+        <a href="./convert-dungeon-map-to-dd2vtt-universal-vtt.html">Map to .dd2vtt</a>
+      </nav>
+    </footer>
+  </body>
+</html>
