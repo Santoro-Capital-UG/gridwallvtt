@@ -131,12 +131,12 @@
           <div class="brand-row">
             <h1 class="brand-name">GridWallVTT</h1>
             <span class="badge badge-trust" title="Strict CSP connect-src 'none': no file uploads, no tracking, 100% offline">
-              🔒 Zero-Upload · 100% Offline
+              🔒 Zero-Upload
             </span>
             <span id="tierBadge" class="badge badge-free">FREE TIER</span>
           </div>
           <p class="brand-tagline">
-            Cartographer's Workbench for D&amp;D &amp; Foundry VTT · Snap Grid Drift &amp; Auto-Trace Walls
+            Fix Battlemap Grids &amp; Auto-Trace Foundry VTT Walls in 10 Seconds · 100% Offline
           </p>
         </div>
       </div>
@@ -163,16 +163,15 @@
     <main class="studio-shell">
       <!-- Left Tools & Map Prep Inspector -->
       <aside class="sidebar" aria-label="Battlemap Prep Controls">
-        <!-- Map Import / Dropzone -->
+        <!-- Step 1: Drop Battlemap -->
         <section class="panel" aria-labelledby="sec-import">
           <div class="panel-head">
-            <h2 id="sec-import">1. Load Map</h2>
-            <span class="hint-pill">PNG · JPG · WebP · PDF</span>
+            <h2 id="sec-import">1. Drop Battlemap <span class="head-meta">(PNG, JPG, PDF)</span></h2>
           </div>
           <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Drop battlemap image or adventure PDF, or press Enter to choose files">
             <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,.pdf" multiple hidden />
             <span class="dropzone-title">Drop map image(s) or PDF here</span>
-            <span class="dropzone-sub">Processed 100% locally in your browser · Never uploaded</span>
+            <span class="dropzone-sub">100% local in your browser · Never uploaded</span>
           </div>
           <div id="batchStrip" class="batch-strip" hidden>
             <div class="batch-header">
@@ -183,10 +182,10 @@
           </div>
         </section>
 
-        <!-- Workflow Mode Selector -->
+        <!-- Step 2: Pick Action -->
         <section class="panel" aria-labelledby="sec-mode">
           <div class="panel-head">
-            <h2 id="sec-mode">2. Active Tool</h2>
+            <h2 id="sec-mode">2. Pick Action</h2>
             <div class="history-actions">
               <button id="btnUndo" type="button" class="btn-link" title="Undo edit (Ctrl/Cmd+Z)" disabled>↶ Undo</button>
               <button id="btnRedo" type="button" class="btn-link" title="Redo edit (Ctrl/Cmd+Y)" disabled>↷ Redo</button>
@@ -219,9 +218,9 @@
             </button>
           </div>
           <p id="modeHelp" class="mode-help">
-            Drag the glowing Torch Token to test live Fog-of-War, or click any <strong>Door</strong> to swing it open &amp; flood light through corridors.
+            Drag the Torch to test live shadows, or click any <strong>Door</strong> to open it.
           </p>
-          <div id="lightPresetRow" class="light-preset-row" role="group" aria-label="Dynamic Light Color Presets">
+          <div id="lightPresetRow" class="light-preset-row" role="group" aria-label="Dynamic Light Color Presets" hidden>
             <span class="preset-label">Light</span>
             <button type="button" class="light-swatch is-active" data-light-color="#F5A623" data-light-name="Campfire Amber" aria-pressed="true" title="Campfire Amber (#F5A623)">
               <span class="swatch-dot swatch-amber" aria-hidden="true"></span>Amber
@@ -235,142 +234,136 @@
           </div>
         </section>
 
-        <!-- Grid Drift Calibration & WebP Optimizer -->
+        <!-- Step 3: Fix Grid & Auto-Trace Walls (Calm Primary Actions + Progressive Disclosure Drawer) -->
         <section class="panel" aria-labelledby="sec-grid">
           <div class="panel-head">
-            <h2 id="sec-grid">3. Snap Drifting Grids</h2>
+            <h2 id="sec-grid">3. Fix Grid &amp; Auto-Trace Walls</h2>
             <span id="driftBadge" class="metric-pill">70.0px exact</span>
           </div>
-          <div class="field-row-grid">
-            <label class="field-col">
-              <span>Cols (sq)</span>
-              <input id="calCols" type="number" min="1" max="50" value="5" />
-            </label>
-            <label class="field-col">
-              <span>Rows (sq)</span>
-              <input id="calRows" type="number" min="1" max="50" value="5" />
-            </label>
-            <label class="field-target">
-              <span>Target Grid</span>
-              <select id="targetPpg">
-                <option value="70" selected>70 px (Roll20 / Std)</option>
-                <option value="100">100 px (Foundry VTT)</option>
-                <option value="140">140 px (HD / Owlbear)</option>
-              </select>
-            </label>
-          </div>
-          <div class="field-row compact">
-            <label class="check-label">
-              <input id="lockSquare" type="checkbox" checked />
-              <span>Lock square ratio</span>
-            </label>
-            <label class="check-label">
-              <input id="cropWhole" type="checkbox" checked />
-              <span>Crop to exact cells</span>
-            </label>
-          </div>
-          <div id="calibrationReadout" class="calibration-readout is-exact" role="status" aria-live="polite">
-            <span class="cal-dot" aria-hidden="true"></span>
-            <span id="calibrationReadoutText">70.0px Foundry exact · 0.00px edge error</span>
-          </div>
-          <label class="range-field">
-            <div class="range-top">
-              <span>WebP Compression Quality</span>
-              <strong id="webpQualityVal">82%</strong>
-            </div>
-            <input id="webpQuality" type="range" min="45" max="95" value="82" />
-          </label>
-          <div id="sizeSavingsBox" class="savings-box">
-            <span>Original: <strong id="origBytes">—</strong></span>
-            <span>WebP: <strong id="webpBytes">—</strong></span>
-            <span id="savingsPct" class="savings-pct">—</span>
-          </div>
-          <button id="btnApplyResample" type="button" class="btn btn-accent btn-full">
-            ⚡ Snap Grid &amp; Optimize WebP
-          </button>
-        </section>
 
-        <!-- Auto-Wall & Smart Room Tracer -->
-        <section class="panel" aria-labelledby="sec-walls">
-          <div class="panel-head">
-            <h2 id="sec-walls">4. Auto-Trace Dungeon Walls</h2>
-            <button id="btnClearWalls" type="button" class="btn-link danger">Clear Walls</button>
-          </div>
-          <p class="honest-note">
-            <strong>Best practice:</strong> Use <em>Auto-Wall Trace</em> for high-contrast B&amp;W dungeon/PDF maps. For full-color Patreon maps, switch to <em>Room Flood-Fill (2)</em> or <em>Chain Walls (3)</em>.
-          </p>
-          <div class="field-row">
-            <label class="range-field">
-              <div class="range-top">
-                <span>Ink Threshold</span>
-                <strong id="darkThreshVal">105</strong>
-              </div>
-              <input id="darkThreshold" type="range" min="40" max="180" value="105" />
-            </label>
-            <label class="range-field">
-              <div class="range-top">
-                <span>Wall Smooth</span>
-                <strong id="dpEpsilonVal">6.5 px</strong>
-              </div>
-              <input id="dpEpsilon" type="range" min="1.5" max="14" step="0.5" value="6.5" />
-            </label>
-          </div>
-          <div class="field-row">
-            <label class="range-field">
-              <div class="range-top">
-                <span>Flood Tolerance</span>
-                <strong id="floodTolVal">42</strong>
-              </div>
-              <input id="floodTolerance" type="range" min="15" max="90" value="42" />
-            </label>
-            <label class="snap-field">
-              <span>Draw Snap</span>
-              <select id="snapMode">
-                <option value="half" selected>Half-Grid</option>
-                <option value="full">Full-Grid</option>
-                <option value="off">Freehand</option>
-              </select>
-            </label>
-          </div>
-          <div class="btn-split">
-            <button id="btnAutoWall" type="button" class="btn btn-accent">
-              ✨ 1-Click Auto-Wall
+          <div class="primary-actions-stack">
+            <button id="btnApplyResample" type="button" class="btn btn-accent btn-full">
+              ⚡ Snap Grid &amp; Optimize WebP
             </button>
-            <button id="btnRoomFloodMode" type="button" class="btn btn-secondary">
-              🪣 Flood Room
+            <button id="btnAutoWall" type="button" class="btn btn-accent btn-full">
+              ✨ Auto-Trace Dungeon Walls
             </button>
           </div>
+
           <div id="wallStats" class="stats-line">
             Walls: 0 · Doors: 0 · Windows: 0 · Lights: 0
           </div>
+
+          <details class="advanced-drawer">
+            <summary>Grid &amp; Wall Fine-Tuning (Target px, WebP, Ink Threshold)</summary>
+            <div class="drawer-body">
+              <div class="drawer-group">
+                <div class="drawer-group-title">Grid Calibration &amp; WebP</div>
+                <div class="field-row-grid">
+                  <label class="field-col">
+                    <span>Cols (sq)</span>
+                    <input id="calCols" type="number" min="1" max="50" value="5" />
+                  </label>
+                  <label class="field-col">
+                    <span>Rows (sq)</span>
+                    <input id="calRows" type="number" min="1" max="50" value="5" />
+                  </label>
+                  <label class="field-target">
+                    <span>Target Grid</span>
+                    <select id="targetPpg">
+                      <option value="70" selected>70 px (Roll20 / Std)</option>
+                      <option value="100">100 px (Foundry VTT)</option>
+                      <option value="140">140 px (HD / Owlbear)</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="field-row compact">
+                  <label class="check-label">
+                    <input id="lockSquare" type="checkbox" checked />
+                    <span>Lock square ratio</span>
+                  </label>
+                  <label class="check-label">
+                    <input id="cropWhole" type="checkbox" checked />
+                    <span>Crop to exact cells</span>
+                  </label>
+                </div>
+                <div id="calibrationReadout" class="calibration-readout is-exact" role="status" aria-live="polite">
+                  <span class="cal-dot" aria-hidden="true"></span>
+                  <span id="calibrationReadoutText">70.0px Foundry exact · 0.00px edge error</span>
+                </div>
+                <label class="range-field">
+                  <div class="range-top">
+                    <span>WebP Compression Quality</span>
+                    <strong id="webpQualityVal">82%</strong>
+                  </div>
+                  <input id="webpQuality" type="range" min="45" max="95" value="82" />
+                </label>
+                <div id="sizeSavingsBox" class="savings-box">
+                  <span>Original: <strong id="origBytes">—</strong></span>
+                  <span>WebP: <strong id="webpBytes">—</strong></span>
+                  <span id="savingsPct" class="savings-pct">—</span>
+                </div>
+              </div>
+
+              <div class="drawer-divider" aria-hidden="true"></div>
+
+              <div class="drawer-group">
+                <div class="drawer-group-head">
+                  <span id="sec-walls" class="drawer-group-title">Wall Tracing &amp; Snapping</span>
+                  <button id="btnClearWalls" type="button" class="btn-link danger">Clear Walls</button>
+                </div>
+                <p class="honest-note">
+                  <strong>Tip:</strong> Use <em>Auto-Trace</em> for high-contrast B&amp;W dungeon/PDF maps. For full-color Patreon maps, use <em>Room Flood-Fill (2)</em> or <em>Chain Walls (3)</em>.
+                </p>
+                <div class="field-row">
+                  <label class="range-field">
+                    <div class="range-top">
+                      <span>Ink Threshold</span>
+                      <strong id="darkThreshVal">105</strong>
+                    </div>
+                    <input id="darkThreshold" type="range" min="40" max="180" value="105" />
+                  </label>
+                  <label class="range-field">
+                    <div class="range-top">
+                      <span>Wall Smooth</span>
+                      <strong id="dpEpsilonVal">6.5 px</strong>
+                    </div>
+                    <input id="dpEpsilon" type="range" min="1.5" max="14" step="0.5" value="6.5" />
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label class="range-field">
+                    <div class="range-top">
+                      <span>Flood Tolerance</span>
+                      <strong id="floodTolVal">42</strong>
+                    </div>
+                    <input id="floodTolerance" type="range" min="15" max="90" value="42" />
+                  </label>
+                  <label class="snap-field">
+                    <span>Draw Snap</span>
+                    <select id="snapMode">
+                      <option value="half" selected>Half-Grid</option>
+                      <option value="full">Full-Grid</option>
+                      <option value="off">Freehand</option>
+                    </select>
+                  </label>
+                </div>
+                <button id="btnRoomFloodMode" type="button" class="btn btn-secondary btn-full">
+                  🪣 Room Flood-Fill Mode
+                </button>
+              </div>
+            </div>
+          </details>
         </section>
 
-        <!-- Live Raycast & VTT Exports -->
+        <!-- VTT Exports (Directly Above the Fold) -->
         <section class="panel" aria-labelledby="sec-export">
           <div class="panel-head">
-            <h2 id="sec-export">5. Torch &amp; VTT Export</h2>
+            <h2 id="sec-export">Export to VTT</h2>
             <label class="check-label">
               <input id="toggleFog" type="checkbox" checked />
               <span>Live Fog</span>
             </label>
-          </div>
-          <label class="range-field">
-            <div class="range-top">
-              <span>Torch Sight Radius</span>
-              <strong id="torchRadiusVal">6.0 sq</strong>
-            </div>
-            <input id="torchRadius" type="range" min="2" max="16" step="0.5" value="6" />
-          </label>
-
-          <div id="tierMeter" class="tier-meter">
-            <div class="meter-row">
-              <span>Grid Size</span>
-              <strong id="meterGrid">0×0 / 20×20 Free</strong>
-            </div>
-            <div class="meter-row">
-              <span>Wall &amp; Portal Segments</span>
-              <strong id="meterWalls">0 / 40 Free</strong>
-            </div>
           </div>
 
           <div class="export-stack">
@@ -380,31 +373,55 @@
             <button id="btnExportFoundry" type="button" class="btn btn-secondary btn-full">
               ⬇ Foundry v12/v13 Scene JSON <span class="pro-tag">PRO</span>
             </button>
-            <button id="btnExportWebP" type="button" class="btn btn-ghost btn-full">
-              ⬇ Download Optimized .webp Image
-            </button>
           </div>
+
+          <details class="advanced-drawer">
+            <summary>Torch Radius, WebP Download &amp; Free Limits</summary>
+            <div class="drawer-body">
+              <label class="range-field">
+                <div class="range-top">
+                  <span>Torch Sight Radius</span>
+                  <strong id="torchRadiusVal">6.0 sq</strong>
+                </div>
+                <input id="torchRadius" type="range" min="2" max="16" step="0.5" value="6" />
+              </label>
+
+              <div id="tierMeter" class="tier-meter">
+                <div class="meter-row">
+                  <span>Grid Size</span>
+                  <strong id="meterGrid">0×0 / 20×20 Free</strong>
+                </div>
+                <div class="meter-row">
+                  <span>Wall &amp; Portal Segments</span>
+                  <strong id="meterWalls">0 / 40 Free</strong>
+                </div>
+              </div>
+
+              <button id="btnExportWebP" type="button" class="btn btn-secondary btn-full">
+                ⬇ Download Optimized .webp Image
+              </button>
+            </div>
+          </details>
         </section>
 
-        <!-- Cartographer Legend & Keyboard Shortcuts -->
-        <section class="panel panel-legend" aria-labelledby="sec-legend">
-          <div class="panel-head">
-            <h2 id="sec-legend">Legend &amp; Shortcuts</h2>
-            <span class="hint-pill">Keys 1–6</span>
+        <!-- Collapsed Cartographer Legend & Shortcuts -->
+        <details class="advanced-drawer drawer-standalone" aria-label="Wall Legend and Keyboard Shortcuts">
+          <summary>Legend &amp; Keyboard Shortcuts (Keys 1–6)</summary>
+          <div class="drawer-body">
+            <div class="legend-grid">
+              <span class="legend-item"><i class="leg-line leg-wall"></i>Solid Wall</span>
+              <span class="legend-item"><i class="leg-line leg-door-closed"></i>Closed Door</span>
+              <span class="legend-item"><i class="leg-line leg-door-open"></i>Open Door</span>
+              <span class="legend-item"><i class="leg-line leg-window"></i>Window</span>
+            </div>
+            <div class="shortcut-list">
+              <span><kbd>1</kbd>–<kbd>6</kbd> Tools</span>
+              <span><kbd>Ctrl+Z</kbd>/<kbd>Y</kbd> Undo/Redo</span>
+              <span><kbd>Click Door</kbd> Toggle</span>
+              <span><kbd>Space+Drag</kbd> Pan</span>
+            </div>
           </div>
-          <div class="legend-grid">
-            <span class="legend-item"><i class="leg-line leg-wall"></i>Solid Wall</span>
-            <span class="legend-item"><i class="leg-line leg-door-closed"></i>Closed Door</span>
-            <span class="legend-item"><i class="leg-line leg-door-open"></i>Open Door</span>
-            <span class="legend-item"><i class="leg-line leg-window"></i>Window</span>
-          </div>
-          <div class="shortcut-list">
-            <span><kbd>1</kbd>–<kbd>6</kbd> Tools</span>
-            <span><kbd>Ctrl+Z</kbd>/<kbd>Y</kbd> Undo/Redo</span>
-            <span><kbd>Click Door</kbd> Toggle</span>
-            <span><kbd>Space+Drag</kbd> Pan</span>
-          </div>
-        </section>
+        </details>
       </aside>
 
       <!-- Main Interactive Battlemap Canvas Stage -->

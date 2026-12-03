@@ -192,17 +192,17 @@ let renderScheduled = false;
 
 const MODE_DESCRIPTIONS = {
   calibrate:
-    'Drag brass handles <strong>A</strong> &amp; <strong>B</strong> onto grid intersections spanning multiple squares to eliminate fractional drift.',
+    'Drag handles <strong>A</strong> &amp; <strong>B</strong> onto grid intersections, then click <strong>Snap Grid</strong>.',
   flood:
-    'Click any room floor on a full-color map to trace clean perimeter walls around furniture &amp; rugs automatically.',
+    'Click any room floor on a color map to trace perimeter walls automatically.',
   draw:
-    'Click to place chained wall segments (respects Grid Snap). Right-click or press <strong>Esc</strong> to end the chain.',
+    'Click to chain walls (snaps to grid). Right-click or press <strong>Esc</strong> to stop.',
   portal:
-    'Click any wall to cycle <strong>Wall → Closed Door → Open Door → Window</strong>. Shift+Click splits a wall; Right-click deletes it.',
+    'Click a wall to cycle <strong>Door / Window</strong>. Shift+Click splits; Right-click deletes.',
   light:
-    'Click on the map to place a glowing dynamic light in the selected color preset. Right-click near a light to remove it.',
+    'Click to place a dynamic light in the selected color. Right-click a light to remove.',
   torch:
-    'Drag the glowing Torch Token to test live Fog-of-War, or click any <strong>Door</strong> to swing it open &amp; flood light through corridors.',
+    'Drag the Torch to test live shadows, or click any <strong>Door</strong> to open it.',
 };
 
 // ============================================================================
@@ -2046,6 +2046,9 @@ function setMode(nextMode) {
     btn.setAttribute('aria-pressed', String(active));
   });
   els.modeHelp.innerHTML = MODE_DESCRIPTIONS[nextMode] || '';
+  if (els.lightPresetRow) {
+    els.lightPresetRow.hidden = nextMode !== 'light';
+  }
   if (els.canvasTorchHint) {
     if (nextMode === 'calibrate') {
       els.canvasTorchHint.textContent = '📐 Drag brass handles A & B across 5–8 squares, then click Snap Grid';
