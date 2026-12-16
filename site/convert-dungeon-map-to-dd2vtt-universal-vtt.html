@@ -82,7 +82,7 @@
               "@type": "HowToStep",
               "position": 4,
               "name": "Verify Fog-of-War & Export .dd2vtt",
-              "text": "Drag the glowing Torch Token (key 6) across rooms and click doors open to confirm zero light leaks, then click Export Universal VTT (.dd2vtt) for instant import into Foundry VTT, Roll20, or Owlbear Rodeo."
+              "text": "Save a .dd2vtt file. Check it in a compatible importer before using the map in your session."
             }
           ]
         },
@@ -115,10 +115,10 @@
             },
             {
               "@type": "Question",
-              "name": "How do I import a .dd2vtt file into Foundry VTT, Roll20, or Owlbear Rodeo?",
+              "name": "How do I load a .dd2vtt file into Foundry VTT v12 or v13?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "In Foundry VTT, install the free Universal Battlemap Importer module, click Universal Battlemap Import in the Scenes tab, and pick your .dd2vtt file. Roll20 Pro scripts, Owlbear Rodeo Dynamic Fog extensions, and Arkenforge also import .dd2vtt natively. Pro users can also export native Foundry v12/v13 Scene JSON directly."
+                "text": "Use a compatible version of Universal Battlemap Importer for .dd2vtt files. A .dd2vtt file includes the map and wall data. Choose a compatible importer for your tabletop and check its version. For Foundry, Pro can also save the scene JSON and matching image together in a ZIP."
               }
             }
           ]
@@ -275,7 +275,7 @@
               <circle cx="330" cy="130" r="5.5" fill="#F5A623" stroke="#FFFFFF" stroke-width="1.5" />
               <circle cx="448" cy="108" r="4.5" fill="#58A6FF" stroke="#FFFFFF" stroke-width="1.2" />
               <!-- Schema pills -->
-              <text x="284" y="238" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="9.4">36 Walls · Doors · Lights · WebP</text>
+              <text x="284" y="238" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="9.4">36 walls · doors · lights</text>
             </svg>
           </div>
           <div class="blueprint-footer">
@@ -335,7 +335,7 @@
           </div>
           <h2>Download .dd2vtt v0.3 Offline</h2>
           <p>
-            Export one standards-compliant <code>.dd2vtt</code> file containing your compressed WebP map, exact grid size, chained walls, doors, windows &amp; lights — ready for instant import.
+            Save one <code>.dd2vtt</code> file with the PNG or WebP image, grid size, walls, doors, windows and lights. If your importer cannot read WebP, select PNG and export again.
           </p>
         </article>
       </section>
@@ -413,7 +413,7 @@
           <div class="step-card">
             <h3>4. Test Live Fog &amp; Export .dd2vtt</h3>
             <p>
-              Press <code>6</code> and drag the glowing Torch Token around pillars and through opened doors to catch light leaks instantly. Click <strong>Export Universal VTT (.dd2vtt)</strong> (or native Foundry v12/v13 Scene JSON in Pro).
+              Press <code>6</code> and move the torch near doors and pillars to check for gaps. Select <strong>Export Universal VTT (.dd2vtt)</strong>. Pro also offers <strong>Foundry ZIP</strong> with the map image and scene JSON.
             </p>
           </div>
         </div>
@@ -421,7 +421,7 @@
         <section class="cta-box" aria-label="Launch Sunken Crypt auto-wall demo">
           <h3>Watch 1-Click Auto-Wall &amp; Live Torchlight in Action Right Now</h3>
           <p>
-            Free forever for maps up to 20×20 squares and 40 wall segments — including full <code>.dd2vtt</code> export. Need mega-dungeons up to 8K, unlimited walls, PDF map extraction, and native Foundry v12/v13 Scene JSON? Unlock Pro forever for $15 one-time.
+            Free exports include up to 20 by 20 cells and 40 wall or portal segments. Pro removes these limits and includes Foundry scene ZIPs and JPEG extraction from compatible PDFs. The one-time price for this version is $15.
           </p>
           <div class="btn-cta-group">
             <a href="./index.html?demo=1" class="btn btn-primary">
@@ -441,14 +441,14 @@
           <details class="faq-item" open>
             <summary>What is inside a .dd2vtt Universal VTT file?</summary>
             <p>
-              GridWallVTT exports standards-compliant <strong>Universal VTT format v0.3</strong>: your embedded WebP battlemap, exact <code>pixels_per_grid</code> dimensions, connected <code>line_of_sight</code> wall polylines, <code>portals</code> (closed/open doors and transparent windows), and colored ambient <code>lights</code> — all in one file.
+              The <strong>Universal VTT v0.3</strong> file includes a PNG or WebP image, <code>pixels_per_grid</code>, <code>line_of_sight</code> wall chains, <code>portals</code> for doors and windows, and <code>lights</code>. Check support for these fields in your importer.
             </p>
           </details>
 
           <details class="faq-item">
             <summary>How do I load a .dd2vtt file into Foundry VTT v12 or v13?</summary>
             <p>
-              Install the free <strong>Universal Battlemap Importer</strong> module inside Foundry VTT, open the Scenes tab, click <strong>Universal Battlemap Import</strong>, and choose your <code>.dd2vtt</code> file. Prefer zero extra Foundry modules? Pro Cartographer also exports native <strong>Foundry VTT v12/v13 Scene JSON</strong> ready for direct Scene Import Data.
+              With a compatible version of <strong>Universal Battlemap Importer</strong>, use its import command and select the <code>.dd2vtt</code> file. For a Pro scene, use <strong>Foundry ZIP</strong> instead. Extract the Foundry ZIP. Upload the map to your world, import the JSON into a new scene, then select the uploaded file as the scene background. Check wall positions, grid size and lights before play.
             </p>
           </details>
 

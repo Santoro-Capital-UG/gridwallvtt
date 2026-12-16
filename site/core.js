@@ -1007,6 +1007,134 @@ export function computeVisibilityPolygon(
 // ============================================================================
 
 /**
+ * Read the type the canvas actually produced. Canvas encoders may fall back
+ * to PNG when a requested image format is unavailable. Never label that PNG
+ * as a WebP, convert it to JPEG or estimate its size including Base64 padding.
+ */
+export function readCanvasImage(dataUrl) {
+  const match = /^data:image\/(webp|png);base64,/.exec(dataUrl);
+  if (!match) throw new Error('No supported map image was produced.');
+  const extension = match[1];
+  const start = match[0].length;
+  const length = dataUrl.length - start;
+  const head = dataUrl.slice(start, start + 16);
+  if (length < 16 || length % 4 !== 0 || !/^[A-Za-z0-9+/]{16}$/.test(head)) {
+    throw new Error('Map image is incomplete.');
+  }
+  const header = atob(head);
+  const png = extension === 'png';
+  const valid = png
+    ? header.startsWith('\x89PNG\r\n\x1a\n') && header.slice(8) === '\x00\x00\x00\r'
+    : header.startsWith('RIFF') && header.slice(8) === 'WEBP';
+  if (!valid) throw new Error('Map image format does not match the data.');
+  const padding = dataUrl.endsWith('==') ? 2 : dataUrl.endsWith('=') ? 1 : 0;
+  const bytes = (length / 4) * 3 - padding;
+  if (png) {
+    if (bytes < 57) throw new Error('Map PNG is incomplete.');
+  } else {
+    const riffBytes = header.charCodeAt(4) + header.charCodeAt(5) * 256 +
+      header.charCodeAt(6) * 65536 + header.charCodeAt(7) * 16777216;
+    if (bytes < 24 || riffBytes + 8 !== bytes) throw new Error('Map WebP is incomplete.');
+  }
+  return { dataUrl, extension, mime: 'image/' + extension, label: png ? 'PNG' : 'WebP', bytes };
+}
+
+// The map is already compressed. Store it alongside the scene without a
+// compression library, network requests or a second full-size archive buffer.
+const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
+  for (let bit = 0; bit < 8; bit++) {
+    value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+  }
+  return value >>> 0;
+});
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+/** One map and, optionally, the matching JSON. Flat paths only. */
+export function buildMapZip(imageName, imageBytes, scene = null) {
+  if (!/^[a-z0-9][a-z0-9-]{0,159}\.(png|webp)$/.test(imageName) ||
+      !(imageBytes instanceof Uint8Array) || !imageBytes.length) {
+    throw new Error('Invalid map file.');
+  }
+  const encoder = new TextEncoder();
+  const files = [[imageName, imageBytes]];
+  if (scene !== null) {
+    if (scene.background?.src !== imageName) throw new Error('The scene and map must use the same filename.');
+    files.push([imageName.split('.')[0] + '-foundry-v13.json', encoder.encode(JSON.stringify(scene, null, 2))]);
+  }
+
+  const parts = [], directory = [];
+  let pos = 0, dirBytes = 0;
+  for (const [name, data] of files) {
+    const filename = encoder.encode(name);
+    if (pos + data.length + 4096 >= 0xffffffff) throw new Error('Map archive exceeds the ZIP size limit.');
+    const local = new Uint8Array(30 + filename.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x800, true); // UTF-8
+    lv.setUint16(12, 0x21, true); // ZIP epoch, no local creation time
+    lv.setUint32(14, crc32(data), true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, filename.length, true);
+    local.set(filename, 30);
+    const central = new Uint8Array(46 + filename.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    central.set(local.subarray(4, 30), 6);
+    cv.setUint32(42, pos, true);
+    central.set(filename, 46);
+    parts.push(local, data);
+    pos += local.length + data.length;
+    directory.push(central);
+    dirBytes += central.length;
+  }
+
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, dirBytes, true);
+  ev.setUint32(16, pos, true);
+  return new Blob([...parts, ...directory, end], { type: 'application/zip' });
+}
+
+// An untouched static PNG that contains only image chunks needs no canvas
+// round trip. This avoids inflating indexed maps or losing colour precision.
+// Unknown metadata, animation, extra bytes or a bad CRC require a new render.
+export function reusablePng(bytes, width, height) {
+  if (!(bytes instanceof Uint8Array) || bytes.length < 57) return false;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint32(0) !== 0x89504e47 || view.getUint32(4) !== 0x0d0a1a0a) return false;
+  let hasPixels = false;
+  for (let at = 8; at + 12 <= bytes.length; ) {
+    const length = view.getUint32(at);
+    const end = at + 12 + length;
+    if (end > bytes.length) return false;
+    const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
+    if (at === 8) {
+      if (type !== 'IHDR' || length !== 13 ||
+          view.getUint32(16) !== width || view.getUint32(20) !== height) return false;
+    } else if (type === 'IDAT') {
+      hasPixels ||= length > 0;
+    } else if (type !== 'IEND' && type !== 'PLTE' && type !== 'tRNS') {
+      return false;
+    }
+    if (view.getUint32(end - 4) !== crc32(bytes.subarray(at + 4, end - 4))) return false;
+    if (type === 'IEND') return hasPixels && !length && end === bytes.length;
+    at = end;
+  }
+  return false;
+}
+
+/**
  * Strips any Data URL prefix (`data:image/webp;base64,`) to obtain raw Base64.
  */
 export function stripDataUrlPrefix(input = '') {

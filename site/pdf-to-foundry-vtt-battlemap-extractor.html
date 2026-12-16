@@ -76,7 +76,7 @@
               "@type": "HowToStep",
               "position": 3,
               "name": "Trim Print Bleed & Snap to 100px Foundry Grid",
-              "text": "Use Snap Grid (key 1) across 5 to 8 printed squares, check Crop to exact cells to remove book margins, and resample to crisp 70px, 100px, or 140px WebP."
+              "text": "Set the two handles across five or more squares, trim book margins with Crop to exact cells and snap the grid to the selected cell size."
             },
             {
               "@type": "HowToStep",
@@ -110,7 +110,7 @@
               "name": "How do I import the prepped map and walls into Foundry VTT v12 or v13?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "You have two fast paths: export a standards-compliant .dd2vtt file and import it with Foundry's free Universal Battlemap Importer module, or export native Foundry v12/v13 Scene JSON alongside your optimized .webp image and import the JSON directly onto any Foundry Scene."
+                "text": "Extract the Foundry ZIP. Upload the map to your world, import the JSON into a new scene, then select the uploaded file as the scene background. Check wall positions, grid size and lights before play. You can also use .dd2vtt with a compatible importer."
               }
             },
             {
@@ -387,7 +387,7 @@
               </tr>
               <tr class="row-highlight">
                 <th scope="row">GridWallVTT Offline Studio</th>
-                <td><strong>Native embedded map plates</strong> + crisp WebP export.</td>
+                <td>Extract embedded JPEG images and save PNG or WebP.</td>
                 <td><strong>100% offline in browser</strong> · Batch Queue for whole chapters.</td>
                 <td><strong>0.00px grid snap + 1-Click Auto-Wall + Foundry v12/v13 JSON.</strong></td>
               </tr>
@@ -406,7 +406,7 @@
           <div class="step-card">
             <h3>2. Snap the Printed Grid</h3>
             <p>
-              Print maps almost always land on fractional sizes like 68.4px or 71.3px. Drop handles <strong>A</strong> &amp; <strong>B</strong> across 5–8 squares, pick <strong>100 px (Foundry VTT)</strong>, and click <strong>Snap Grid &amp; Optimize WebP</strong>.
+              If the printed grid uses a fractional cell size, place <strong>A</strong> and <strong>B</strong> on intersections five or more squares apart, select the target size and click <strong>Snap grid to cells</strong>.
             </p>
           </div>
           <div class="step-card">
@@ -418,7 +418,7 @@
           <div class="step-card">
             <h3>4. Verify Torchlight &amp; Import to Foundry</h3>
             <p>
-              Drag the Torch Token through rooms to catch hidden gaps before players arrive. Export <strong>Foundry v12/v13 Scene JSON</strong> + <strong>Optimized .webp</strong> (or <code>.dd2vtt</code> for Universal Battlemap Importer) and drop straight into Foundry.
+              Move the torch through rooms to spot gaps in the walls. Choose <strong>Foundry ZIP</strong> for both files, or <strong>JSON only</strong> if you already have the matching image. PNG is the default. WebP is available in browsers that can encode it.
             </p>
           </div>
         </div>
@@ -467,7 +467,7 @@
           <details class="faq-item">
             <summary>How do I import Foundry v12/v13 Scene JSON after exporting?</summary>
             <p>
-              Place the exported <code>.webp</code> image in your Foundry Data folder, create a new Scene (or right-click an existing Scene in the Scenes Directory), choose <strong>Import Data</strong>, and select your GridWallVTT Scene JSON. Grid size, dimensions, solid walls, doors, windows, and colored light sources appear immediately.
+              Extract the Foundry ZIP. Upload the map to your world, import the JSON into a new scene, then select the uploaded file as the scene background. Check wall positions, grid size and lights before play. A scene JSON references the image by filename. The ZIP itself is not a Foundry import file.
             </p>
           </details>
         </div>

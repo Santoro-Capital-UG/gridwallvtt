@@ -51,7 +51,7 @@
         {
           "@type": "HowTo",
           "name": "How to Fix Battlemap Grid Drift for Foundry VTT",
-          "description": "Calibrate crooked fractional battlemap grids to exact integer pixel sizes, compress to WebP, trace dungeon walls, and export .dd2vtt or Foundry VTT Scene JSON offline.",
+          "description": "Calibrate the grid, trace dungeon walls and compare PNG or WebP sizes. Save a Universal VTT file or a Foundry scene ZIP in your browser.",
           "totalTime": "PT1M",
           "tool": [
             {
@@ -69,8 +69,8 @@
             {
               "@type": "HowToStep",
               "position": 2,
-              "name": "Snap to Exact Integer Grid & Optimize WebP",
-              "text": "Select your target square size (70px, 100px, or 140px) and click Snap Grid & Optimize WebP to eliminate edge drift and compare the WebP size with the original PNG."
+              "name": "Snap the grid and compare image sizes",
+              "text": "Select 70, 100 or 140 pixels per cell and click Snap grid to cells. Compare the output size with the loaded image. Choose PNG or, where supported, WebP."
             },
             {
               "@type": "HowToStep",
@@ -102,7 +102,7 @@
               "name": "Which Virtual Tabletops support GridWallVTT exports?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Universal VTT (.dd2vtt) imports directly into Foundry VTT (via Universal Battlemap Importer), Roll20, Owlbear Rodeo, and Arkenforge. Pro Cartographer also exports native Foundry VTT v12 and v13 Scene JSON with walls, doors, windows, and colored lights pre-configured."
+                "text": "A .dd2vtt file includes the map and wall data. Choose a compatible importer for your tabletop and check its version. For Foundry, Pro can also save the scene JSON and matching image together in a ZIP."
               }
             },
             {
@@ -110,7 +110,7 @@
               "name": "What is included in the Free Tier vs. $15 Pro Lifetime License?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "The Free Tier includes full 2-Point Grid Drift Calibration, WebP optimization, 1-Click Auto-Wall, Room Flood-Fill, live clickable Doors, multi-color Torch and Fog-of-War testing, and .dd2vtt export up to 20x20 squares and 40 segments. Pro ($15 one-time, no subscription) unlocks unlimited 8K maps, unlimited walls and portals, native Foundry v12/v13 Scene JSON, multi-map Batch Queue, and the local Adventure PDF Map Extractor."
+                "text": "Free includes grid calibration, wall tools, PNG and optional WebP, plus .dd2vtt export up to 20 by 20 cells and 40 segments. Pro removes these export limits and adds a Foundry scene ZIP, batch queue and JPEG extraction from compatible PDFs. Maps must fit in browser memory."
               }
             }
           ]
@@ -277,7 +277,7 @@
           </div>
           <h2>2-Point Caliper Calibration</h2>
           <p>
-            Drop brass handles <strong>A</strong> &amp; <strong>B</strong> across 5–8 squares to lock uneven 71.3px maps to exact 70px, 100px, or 140px cells and export a WebP copy.
+            Place the handles <strong>A</strong> and <strong>B</strong> on intersections five or more squares apart. Pick a target cell size and compare the PNG or WebP export with your original.
           </p>
         </article>
 
@@ -309,7 +309,7 @@
           </div>
           <h2>Export .dd2vtt &amp; Foundry JSON</h2>
           <p>
-            Download standards-compliant Universal VTT (<code>.dd2vtt</code>) for Foundry, Roll20 &amp; Owlbear Rodeo, or native Foundry v12/v13 Scene JSON with walls, doors, windows &amp; lights ready.
+            Save <code>.dd2vtt</code> for a compatible importer. In Pro, <strong>Foundry ZIP</strong> saves the scene JSON and matching map together.
           </p>
         </article>
       </section>
@@ -355,7 +355,7 @@
               <tr>
                 <th scope="row">Foundry Built-in Grid Scale</th>
                 <td>Cannot correct fractional cell widths or uneven outer margins cleanly.</td>
-                <td>Uncompressed 15–35 MB PNG causes slow player loads.</td>
+                <td>Large images can take longer to load.</td>
                 <td>45+ minutes of manual point-by-point walling.</td>
               </tr>
               <tr>
@@ -366,8 +366,8 @@
               </tr>
               <tr class="row-highlight">
                 <th scope="row">GridWallVTT Workbench</th>
-                <td><strong>0.00px edge error</strong> via 2-point multi-square caliper snap.</td>
-                <td>Crisp pixel-fit resampling + adjustable WebP compression.</td>
+                <td>Use the two handles to measure multiple squares at once.</td>
+                <td>Compare PNG or WebP size against the loaded file.</td>
                 <td><strong>Instant .dd2vtt &amp; Foundry v12/v13 JSON</strong> with doors &amp; lights.</td>
               </tr>
             </tbody>
@@ -383,9 +383,9 @@
             </p>
           </div>
           <div class="step-card">
-            <h3>2. Snap Grid &amp; Shrink to WebP</h3>
+            <h3>2. Snap the grid and choose an image</h3>
             <p>
-              Click <strong>"Snap Grid &amp; Optimize WebP"</strong> to trim uneven outer borders, lock every square to exact 70px, 100px, or 140px, and compress heavy 15 MB Patreon PNGs into lightweight player-friendly WebP.
+              Choose 70, 100 or 140 pixels per cell. Keep <strong>Crop to exact cells</strong> enabled to trim the edges. Press <strong>Snap grid to cells</strong>, check the far corner and compare the sizes under Export to VTT. PNG is lossless. For WebP, adjust quality in Grid &amp; wall settings.
             </p>
           </div>
           <div class="step-card">
@@ -397,7 +397,7 @@
           <div class="step-card">
             <h3>4. Test Torchlight &amp; Export</h3>
             <p>
-              Drag your glowing Torch Token through corridors, click doors open to confirm zero light leaks, add Campfire Amber or Arcane Sapphire braziers, and export straight to <code>.dd2vtt</code> or Foundry v12/v13 Scene JSON.
+              Move the torch through corridors and check doors for light leaks. Export <code>.dd2vtt</code> for a compatible importer, or use <strong>Foundry ZIP</strong> in Pro.
             </p>
           </div>
         </div>
@@ -432,14 +432,14 @@
           <details class="faq-item">
             <summary>Which Virtual Tabletops support GridWallVTT exports?</summary>
             <p>
-              Universal VTT (<code>.dd2vtt</code>) imports directly into <strong>Foundry VTT</strong> (via Universal Battlemap Importer), <strong>Roll20</strong>, <strong>Owlbear Rodeo</strong>, and <strong>Arkenforge</strong>. Pro Cartographer also exports native <strong>Foundry VTT v12 &amp; v13 Scene JSON</strong> with walls, doors, windows, and colored lights pre-configured.
+              A .dd2vtt file includes the map and wall data. Choose a compatible importer for your tabletop and check its version. For Foundry, Pro can also save the scene JSON and matching image together in a ZIP. Extract the Foundry ZIP. Upload the map to your world, import the JSON into a new scene, then select the uploaded file as the scene background. Check wall positions, grid size and lights before play.
             </p>
           </details>
 
           <details class="faq-item">
             <summary>What is included in the Free Tier vs. $15 Pro Lifetime License?</summary>
             <p>
-              The <strong>Free Tier</strong> includes full 2-Point Grid Drift Calibration, WebP optimization, 1-Click Auto-Wall, Room Flood-Fill, live clickable Doors, multi-color Torch &amp; Fog-of-War testing, and <code>.dd2vtt</code> export up to 20×20 squares &amp; 40 segments. <strong>Pro ($15 one-time, no subscription)</strong> unlocks unlimited 8K maps, unlimited walls &amp; portals, native Foundry v12/v13 Scene JSON, multi-map Batch Queue, and the local Adventure PDF Map Extractor.
+              Free includes grid calibration, wall tools, PNG and optional WebP, plus .dd2vtt export up to 20 by 20 cells and 40 segments. Pro removes these export limits and adds a Foundry scene ZIP, batch queue and JPEG extraction from compatible PDFs. Maps must fit in browser memory. Pro is $15 for this version.
             </p>
           </details>
         </div>
@@ -450,7 +450,7 @@
             <a href="./roll20-battlemap-grid-alignment-fixer.html" class="related-card">
               <span class="related-card-tag">Roll20 &amp; Owlbear</span>
               <span class="related-card-title">Fix Misaligned Roll20 &amp; Owlbear Grids</span>
-              <span class="related-card-desc">Lock crooked maps to 70px/140px and preview the file size with crisp WebP.</span>
+              <span class="related-card-desc">Lock crooked maps to 70px/140px and compare image sizes.</span>
             </a>
             <a href="./pdf-to-foundry-vtt-battlemap-extractor.html" class="related-card">
               <span class="related-card-tag">Adventure PDFs</span>

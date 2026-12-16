@@ -5,6 +5,9 @@
 
 import {
   FREE_LIMITS,
+  readCanvasImage,
+  buildMapZip,
+  reusablePng,
   autoDetectWallsFromRGBA,
   computeGridResamplePlan,
   computeVisibilityPolygon,
@@ -51,9 +54,8 @@ const state = {
   mapName: 'Sunken Crypt (B&W Dungeon)',
   mapSlug: 'sunken-crypt',
   origByteSize: 0,
-  webpDataUrl: '',
-  webpByteSize: 0,
-  webpQuality: 0.82,
+  mapImage: null,
+  sourcePng: null,
 
   // Grid & calibration state
   ppg: 70,
@@ -127,6 +129,10 @@ const els = {
   targetPpg: $('targetPpg'),
   lockSquare: $('lockSquare'),
   cropWhole: $('cropWhole'),
+  mapFormat: $('mapFormat'),
+  qualityControl: $('qualityControl'),
+  outputFormat: $('outputFormat'),
+  imageHint: $('imageHint'),
   webpQuality: $('webpQuality'),
   webpQualityVal: $('webpQualityVal'),
   driftBadge: $('driftBadge'),
@@ -158,6 +164,8 @@ const els = {
   btnExportDD2VTT: $('btnExportDD2VTT'),
   btnQuickExport: $('btnQuickExport'),
   btnExportFoundry: $('btnExportFoundry'),
+  btnFoundryBundle: $('btnFoundryBundle'),
+  btnImageZip: $('btnImageZip'),
   btnExportWebP: $('btnExportWebP'),
 
   mapTitle: $('mapTitle'),
@@ -356,7 +364,7 @@ async function loadSampleMap(sampleId, { autoTraceImmediately = false, showcaseD
     updateAllMetricsUI();
     scheduleRender();
     setStatus(
-      `Loaded "${sample.name}" (${sample.nominalPpg}px drift). Click "Snap Grid & Optimize WebP" for exact 70.0px Foundry alignment (0.00px error)!`
+      `Loaded "${sample.name}" (${sample.nominalPpg}px drift). Click "Snap grid to cells" and check the far edge.`
     );
   }
 }
@@ -369,8 +377,20 @@ function setActiveMapImage(img, { name, slug, byteSize, ppg, cal, torch }) {
   mctx.drawImage(img, 0, 0);
 
   state.mapName = name;
-  state.mapSlug = slug || slugify(name);
-  state.origByteSize = byteSize || estimateCanvasPngBytes();
+  state.mapSlug = slugify(slug || name).slice(0, 160);
+  state.origByteSize = Number(byteSize) || 0;
+  state.sourcePng = null;
+  if (state.origByteSize <= 32 * 1024 * 1024 && img.src.startsWith('data:image/png;base64,')) {
+    try {
+      const png = readCanvasImage(img.src);
+      if (png.bytes === state.origByteSize &&
+          reusablePng(decodeMapImage(png), state.mapCanvas.width, state.mapCanvas.height)) {
+        state.sourcePng = png;
+      }
+    } catch {
+      // Prefer a new canvas render for images that cannot be reused as-is.
+    }
+  }
   state.ppg = ppg || 70;
   state.lastSnappedLabel = '';
   state.walls = [];
@@ -406,7 +426,7 @@ function setActiveMapImage(img, { name, slug, byteSize, ppg, cal, torch }) {
   state.torch = torch || { x: w * 0.5, y: h * 0.5 };
 
   fitMapToViewport();
-  refreshWebPCompressionPreview();
+  refreshMapImage();
   updateAllMetricsUI();
   scheduleRender();
 }
@@ -545,7 +565,7 @@ function renderBatchStrip() {
 }
 
 // ============================================================================
-// SUB-PIXEL GRID RESAMPLING & WEBP COMPRESSION
+// SUB-PIXEL GRID RESAMPLING & MAP IMAGES
 // ============================================================================
 
 function getActiveResamplePlan() {
@@ -578,11 +598,22 @@ function applyGridResample() {
     return;
   }
 
+  // Prevent a tiny accidental calibration span from allocating a canvas
+  // larger than the maximum area supported by common desktop engines.
+  if (!Number.isSafeInteger(plan.outWidth * plan.outHeight) ||
+      plan.outWidth * plan.outHeight > 268435456 || Math.max(plan.outWidth, plan.outHeight) > 32767) {
+    setStatus('This grid would create an oversized map. Check the handle spacing and cell counts.');
+    return;
+  }
   // Browser canvas high-quality sub-pixel resampling
   const nextCanvas = document.createElement('canvas');
   nextCanvas.width = plan.outWidth;
   nextCanvas.height = plan.outHeight;
   const nctx = nextCanvas.getContext('2d', { willReadFrequently: true });
+  if (!nctx) {
+    setStatus('Could not resize the map. Try a smaller target size.');
+    return;
+  }
   nctx.imageSmoothingEnabled = true;
   nctx.imageSmoothingQuality = 'high';
   nctx.drawImage(
@@ -597,7 +628,17 @@ function applyGridResample() {
     plan.outHeight
   );
 
-  pushUndo();
+  let nextImage;
+  try {
+    nextImage = encodeMapCanvas(nextCanvas);
+  } catch {
+    setStatus('The grid change could not be saved. The previous map is unchanged. Try a smaller size.');
+    return;
+  }
+  pushUndo(true);
+  state.activeChainStart = null;
+  state.doorPulse = null;
+  state.hoveredWallIdx = -1;
   const remapped = transformGeometryToPlan({ walls: state.walls, lights: state.lights }, plan);
   state.walls = remapped.walls;
   state.lights = remapped.lights;
@@ -609,8 +650,9 @@ function applyGridResample() {
   };
 
   state.mapCanvas = nextCanvas;
+  state.sourcePng = null;
   state.ppg = plan.targetPpg;
-  state.lastSnappedLabel = `${plan.srcCellW.toFixed(1)}px drift → ${plan.targetPpg.toFixed(1)}px Foundry exact · 0.00px edge error`;
+  state.lastSnappedLabel = `${plan.srcCellW.toFixed(1)} → ${plan.targetPpg}px per cell · ${plan.cropToWholeCells ? "trim edges" : "keep margins"}`;
 
   // Reset calibration handles cleanly onto the newly aligned exact grid
   const spanCols = Math.min(plan.gridCols - 1, Math.max(1, Number(els.calCols.value) || 5));
@@ -628,40 +670,126 @@ function applyGridResample() {
   els.calRows.value = spanRows;
 
   fitMapToViewport();
-  refreshWebPCompressionPreview();
+  refreshMapImage(nextImage);
   updateAllMetricsUI();
   scheduleRender();
 
+  if (!state.mapImage) return setStatus(els.imageHint.textContent);
   setStatus(
-    `Snapped ${plan.srcCellW.toFixed(1)}px drift → ${plan.targetPpg.toFixed(1)}px Foundry exact (${plan.gridCols}×${plan.gridRows} cells, 0.00px edge error) · WebP: ${formatBytes(state.webpByteSize)}.`
+    `Snapped ${plan.srcCellW.toFixed(1)}px drift → ${plan.targetPpg.toFixed(1)}px per cell (${plan.outWidth}×${plan.outHeight}px) · ${state.mapImage.label} ${formatBytes(state.mapImage.bytes)}.`
   );
 }
 
-function refreshWebPCompressionPreview() {
-  if (!state.mapCanvas.width || !state.mapCanvas.height) return;
-  const q = Number(els.webpQuality.value) / 100;
-  state.webpQuality = q;
-
-  let dataUrl = state.mapCanvas.toDataURL('image/webp', q);
-  if (!dataUrl.startsWith('data:image/webp')) {
-    // Fallback if browser lacks WebP canvas encoder
-    dataUrl = state.mapCanvas.toDataURL('image/jpeg', q);
-  }
-  state.webpDataUrl = dataUrl;
-  const b64Part = dataUrl.slice(dataUrl.indexOf(',') + 1);
-  state.webpByteSize = Math.floor((b64Part.length * 3) / 4);
-
-  const origPng = Math.max(state.origByteSize, estimateCanvasPngBytes());
-  const savedPct = origPng > 0 ? Math.round(((origPng - state.webpByteSize) / origPng) * 100) : 0;
-
-  els.origBytes.textContent = formatBytes(origPng);
-  els.webpBytes.textContent = formatBytes(state.webpByteSize);
-  els.savingsPct.textContent = savedPct >= 0 ? `−${savedPct}%` : `+${Math.abs(savedPct)}%`;
+function encodeMapCanvas(canvas) {
+  const format = els.mapFormat.value;
+  const quality = Number(els.webpQuality.value) / 100;
+  const image = readCanvasImage(canvas.toDataURL('image/' + format, quality));
+  if (format === 'png' && image.extension !== 'png') throw new Error('PNG unavailable');
+  return image;
 }
 
-function estimateCanvasPngBytes() {
-  const pngUrl = state.mapCanvas.toDataURL('image/png');
-  return Math.floor(((pngUrl.length - pngUrl.indexOf(',') - 1) * 3) / 4);
+function configureImageFormats() {
+  const probe = document.createElement('canvas');
+  probe.width = probe.height = 2;
+  let supportsWebP = false;
+  try {
+    supportsWebP = readCanvasImage(probe.toDataURL('image/webp')).extension === 'webp';
+  } catch {
+    // Default to PNG if the browser cannot encode WebP.
+  }
+  els.mapFormat.querySelector('option[value="webp"]').disabled = !supportsWebP;
+  els.mapFormat.value = 'png';
+}
+
+// Cache a single rendition until the map, format or quality changes. The
+// standalone file, DD2VTT bytes and scene filename use that same rendition.
+function refreshMapImage(prepared = null) {
+  state.mapImage = null;
+  const requested = els.mapFormat.value;
+  const original = requested === 'png' ? state.sourcePng : null;
+  let image;
+  try {
+    image = prepared || original || encodeMapCanvas(state.mapCanvas);
+  } catch {
+    // A data:, result (e.g. the canvas exceeded a size limit) must not reuse
+    // an earlier rendition, particularly after the user opened another file.
+    els.origBytes.textContent = state.origByteSize ? formatBytes(state.origByteSize) : '—';
+    els.origBytes.dataset.bytes = String(state.origByteSize);
+    els.outputFormat.textContent = 'Image';
+    els.btnExportWebP.removeAttribute('title');
+    els.webpBytes.textContent = '—';
+    els.webpBytes.removeAttribute('data-bytes');
+    els.webpBytes.removeAttribute('title');
+    els.origBytes.removeAttribute('title');
+    els.savingsPct.textContent = '';
+    els.btnExportWebP.textContent = 'Unavailable';
+    els.imageHint.textContent = 'Could not save this image. Try PNG or a smaller map.';
+    return null;
+  }
+  if (requested === 'webp' && image.extension === 'png') {
+    els.mapFormat.querySelector('option[value="webp"]').disabled = true;
+    els.mapFormat.value = 'png';
+  }
+  const png = image.extension === 'png';
+  image.file = state.mapSlug + '.' + image.extension;
+  state.mapImage = image;
+  const pngOnly = els.mapFormat.querySelector('option[value="webp"]').disabled;
+  els.qualityControl.hidden = png;
+  els.webpQuality.disabled = png;
+  els.webpQualityVal.textContent = `${els.webpQuality.value}%`;
+  els.outputFormat.textContent = image.label;
+  els.btnExportWebP.textContent = '↓ Save ' + image.label;
+  els.btnExportWebP.title = image.file;
+  els.imageHint.textContent = pngOnly
+    ? 'This browser exports PNG. Transparency is preserved.'
+    : png ? 'PNG keeps transparency. Use it for Roll20.'
+      : 'Adjust quality in Grid & wall settings. If the file won’t save, choose Image ZIP.';
+  const source = state.origByteSize;
+  els.origBytes.textContent = source ? formatBytes(source) : '—';
+  els.origBytes.dataset.bytes = String(source);
+  els.origBytes.title = source ? source + ' bytes' : '';
+  els.webpBytes.textContent = formatBytes(image.bytes);
+  els.webpBytes.dataset.bytes = String(image.bytes);
+  els.webpBytes.title = image.bytes + ' bytes';
+  const pct = source ? Math.round((image.bytes - source) * 100 / source) : 0;
+  els.savingsPct.textContent = !source ? '' : (pct > 0 ? '+' : pct < 0 ? '−' : '') + Math.abs(pct) + '%';
+  els.savingsPct.classList.toggle('larger', pct > 0);
+  return image;
+}
+
+function exportImage() {
+  const image = state.mapImage || refreshMapImage();
+  if (!image) setStatus(els.imageHint.textContent);
+  return image;
+}
+
+function decodeMapImage(image) {
+  const data = image.dataUrl;
+  const bytes = new Uint8Array(image.bytes);
+  let offset = 0;
+  for (let i = data.indexOf(',') + 1; i < data.length; i += 65536) {
+    const chunk = atob(data.slice(i, i + 65536));
+    for (let j = 0; j < chunk.length; j++) bytes[offset++] = chunk.charCodeAt(j);
+  }
+  return bytes;
+}
+
+function downloadMapImage(zipped) {
+  const image = exportImage();
+  if (!image) return;
+  try {
+    const bytes = decodeMapImage(image);
+    if (zipped) {
+      const file = state.mapSlug + '-image.zip';
+      triggerDownload(file, buildMapZip(image.file, bytes), 'application/zip');
+      setStatus(`Extract "${file}" to get "${image.file}".`);
+    } else {
+      triggerDownload(image.file, bytes, image.mime);
+      setStatus(`Saving "${image.file}" (${formatBytes(image.bytes)}). If it doesn’t appear, try Image ZIP.`);
+    }
+  } catch {
+    setStatus('Could not prepare the image. Try a smaller map or switch formats.');
+  }
 }
 
 // ============================================================================
@@ -753,9 +881,10 @@ function handleExportDD2VTT() {
     return;
   }
 
-  refreshWebPCompressionPreview();
+  const image = exportImage();
+  if (!image) return;
   const payload = exportDD2VTT({
-    imageBase64: state.webpDataUrl,
+    imageBase64: image.dataUrl,
     mapWidth: state.mapCanvas.width,
     mapHeight: state.mapCanvas.height,
     ppg: state.ppg,
@@ -770,7 +899,7 @@ function handleExportDD2VTT() {
   );
 }
 
-function handleExportFoundry() {
+function handleExportFoundry(zipped) {
   const { cols, rows } = getCurrentGridDims();
   const gate = evaluateTierGate({
     gridCols: cols,
@@ -785,9 +914,11 @@ function handleExportFoundry() {
     return;
   }
 
+  const image = exportImage();
+  if (!image) return;
   const scene = exportFoundryScene({
     name: state.mapName,
-    imageFileName: `${state.mapSlug}.webp`,
+    imageFileName: image.file,
     mapWidth: state.mapCanvas.width,
     mapHeight: state.mapCanvas.height,
     ppg: state.ppg,
@@ -795,26 +926,26 @@ function handleExportFoundry() {
     lights: state.lights,
   });
 
+  if (zipped) {
+    try {
+      const file = state.mapSlug + '-foundry.zip';
+      const zip = buildMapZip(image.file, decodeMapImage(image), scene);
+      triggerDownload(file, zip, zip.type);
+      setStatus(`Extract "${file}". Upload "${image.file}", import the JSON into a new scene and select the image as its background.`);
+    } catch {
+      setStatus('Could not build the ZIP. Save the JSON and matching image separately.');
+    }
+    return;
+  }
   const jsonStr = JSON.stringify(scene, null, 2);
   triggerDownload(`${state.mapSlug}-foundry-v13.json`, jsonStr, 'application/json');
   setStatus(
-    `Exported Foundry v12/v13 Scene JSON "${state.mapSlug}-foundry-v13.json" (${scene.walls.length} walls/portals, ${scene.lights.length} lights). Place alongside "${state.mapSlug}.webp".`
+    `Exported Foundry v12/v13 Scene JSON "${state.mapSlug}-foundry-v13.json" (${scene.walls.length} walls/portals, ${scene.lights.length} lights). Save "${image.file}" too, then select that image as the scene background.`
   );
 }
 
-function handleExportWebP() {
-  refreshWebPCompressionPreview();
-  const link = document.createElement('a');
-  link.href = state.webpDataUrl;
-  link.download = `${state.mapSlug}.webp`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setStatus(`Downloaded optimized "${state.mapSlug}.webp" (${formatBytes(state.webpByteSize)}).`);
-}
-
 function triggerDownload(filename, content, mimeType) {
-  const blob = new Blob([content], { type: mimeType });
+  const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -856,7 +987,7 @@ async function handleLicenseSubmit(e) {
     els.proGateAlert.hidden = true;
     updateTierUI();
     updateAllMetricsUI();
-    setStatus('GridWallVTT Pro unlocked offline! Unlimited 8K maps, walls, Foundry v12/v13 JSON, Batch & PDF extractor active.');
+    setStatus('GridWallVTT Pro unlocked offline! Foundry scene ZIP, batch queue and PDF extractor active.');
   } else {
     els.licenseFeedback.textContent = `✕ ${result.error}`;
     els.licenseFeedback.className = 'license-feedback err';
@@ -1892,7 +2023,7 @@ function bindUIEvents() {
     setStatus('Room Flood-Fill active — click directly inside any room floor to trace its perimeter walls!');
   });
 
-  // Grid & WebP Controls
+  // Grid and image controls
   [els.calCols, els.calRows, els.targetPpg, els.lockSquare, els.cropWhole].forEach((el) => {
     el.addEventListener('input', () => {
       state.lastSnappedLabel = '';
@@ -1900,9 +2031,11 @@ function bindUIEvents() {
       scheduleRender();
     });
   });
+  configureImageFormats();
+  els.mapFormat.addEventListener('change', () => refreshMapImage());
   els.webpQuality.addEventListener('input', () => {
     els.webpQualityVal.textContent = `${els.webpQuality.value}%`;
-    refreshWebPCompressionPreview();
+    refreshMapImage();
   });
   els.btnApplyResample.addEventListener('click', applyGridResample);
 
@@ -1965,8 +2098,10 @@ function bindUIEvents() {
   // Exports
   els.btnExportDD2VTT.addEventListener('click', handleExportDD2VTT);
   if (els.btnQuickExport) els.btnQuickExport.addEventListener('click', handleExportDD2VTT);
-  els.btnExportFoundry.addEventListener('click', handleExportFoundry);
-  els.btnExportWebP.addEventListener('click', handleExportWebP);
+  els.btnExportFoundry.addEventListener('click', () => handleExportFoundry(false));
+  els.btnFoundryBundle.addEventListener('click', () => handleExportFoundry(true));
+  els.btnExportWebP.addEventListener('click', () => downloadMapImage(false));
+  els.btnImageZip.addEventListener('click', () => downloadMapImage(true));
 
   // Canvas pointer & wheel events
   els.canvas.addEventListener('pointerdown', handleCanvasPointerDown);
@@ -2064,11 +2199,28 @@ function setMode(nextMode) {
   scheduleRender();
 }
 
-function snapshotGeometry() {
-  return {
+function snapshotGeometry(withMap = false) {
+  const snapshot = {
     walls: state.walls.map((w) => ({ ...w, a: { ...w.a }, b: { ...w.b } })),
     lights: state.lights.map((l) => ({ ...l })),
   };
+  if (withMap) {
+    // A resample replaces the canvas. Regular wall edits keep no pixel copies.
+    snapshot.map = {
+      canvas: state.mapCanvas,
+      png: state.sourcePng,
+      ppg: state.ppg,
+      label: state.lastSnappedLabel,
+      torch: { ...state.torch },
+      cal: { ...state.cal },
+      cols: els.calCols.value,
+      rows: els.calRows.value,
+      target: els.targetPpg.value,
+      crop: els.cropWhole.checked,
+      square: els.lockSquare.checked,
+    };
+  }
+  return snapshot;
 }
 
 function updateHistoryButtons() {
@@ -2076,37 +2228,65 @@ function updateHistoryButtons() {
   if (els.btnRedo) els.btnRedo.disabled = state.redoStack.length === 0;
 }
 
-function pushUndo() {
-  state.undoStack.push(snapshotGeometry());
-  if (state.undoStack.length > 30) state.undoStack.shift();
+function pushUndo(withMap = false) {
+  state.undoStack.push(snapshotGeometry(withMap));
   state.redoStack = [];
+  if (withMap) {
+    // Keep at most 32 megapixels of older resamples plus the most recent
+    // change if it alone exceeds the budget. Drop only whole history prefixes.
+    let pixels = 0;
+    for (let i = state.undoStack.length - 1; i >= 0; i--) {
+      const map = state.undoStack[i].map;
+      if (!map) continue;
+      pixels += map.canvas.width * map.canvas.height;
+      if (pixels > 32_000_000 && i < state.undoStack.length - 1) {
+        state.undoStack.splice(0, i + 1);
+        break;
+      }
+    }
+  }
+  if (state.undoStack.length > 30) state.undoStack.shift();
   updateHistoryButtons();
+}
+
+function moveHistory(from, to, verb) {
+  const snapshot = from.pop();
+  if (!snapshot) return;
+  const map = snapshot.map;
+  to.push(snapshotGeometry(Boolean(map)));
+  if (map) {
+    state.mapCanvas = map.canvas;
+    state.sourcePng = map.png;
+    state.ppg = map.ppg;
+    state.lastSnappedLabel = map.label;
+    state.cal = map.cal;
+    state.torch = map.torch;
+    els.calCols.value = map.cols;
+    els.calRows.value = map.rows;
+    els.targetPpg.value = map.target;
+    els.cropWhole.checked = map.crop;
+    els.lockSquare.checked = map.square;
+    fitMapToViewport();
+    refreshMapImage();
+  }
+  state.walls = snapshot.walls;
+  state.lights = snapshot.lights;
+  state.activeChainStart = null;
+  state.doorPulse = null;
+  state.hoveredWallIdx = -1;
+  updateHistoryButtons();
+  updateAllMetricsUI();
+  scheduleRender();
+  setStatus(map ? `${verb} grid change. Map and geometry restored at ${state.ppg}px per cell.`
+    : `${verb} wall, door or light edit.`);
 }
 
 function popUndo() {
-  const prev = state.undoStack.pop();
-  if (!prev) return;
-  state.redoStack.push(snapshotGeometry());
-  state.walls = prev.walls;
-  state.lights = prev.lights;
-  state.activeChainStart = null;
-  updateHistoryButtons();
-  updateAllMetricsUI();
-  scheduleRender();
-  setStatus('Undid last wall/door/light edit (Ctrl/Cmd+Y to redo).');
+  moveHistory(state.undoStack, state.redoStack, 'Undid');
 }
 
 function popRedo() {
-  const next = state.redoStack.pop();
-  if (!next) return;
-  state.undoStack.push(snapshotGeometry());
-  state.walls = next.walls;
-  state.lights = next.lights;
-  state.activeChainStart = null;
-  updateHistoryButtons();
-  updateAllMetricsUI();
-  scheduleRender();
-  setStatus('Redid wall/door/light edit.');
+  moveHistory(state.redoStack, state.undoStack, 'Redid');
 }
 
 function updateAllMetricsUI() {
@@ -2131,19 +2311,19 @@ function updateAllMetricsUI() {
       els.driftBadge.textContent = `${plan.srcCellW.toFixed(1)}px drift`;
       els.driftBadge.classList.add('is-drift');
       els.driftBadge.classList.remove('is-exact');
-      readoutText = `${plan.srcCellW.toFixed(1)}px drift → ${plan.targetPpg.toFixed(1)}px Foundry exact · 0.00px edge error`;
+      readoutText = `${plan.srcCellW.toFixed(1)} → ${plan.targetPpg}px per cell · ${plan.cropToWholeCells ? "trim edges" : "keep margins"}`;
     } else if (state.lastSnappedLabel) {
       isExactState = true;
-      els.driftBadge.textContent = `${state.ppg.toFixed(1)}px exact`;
+      els.driftBadge.textContent = `${state.ppg.toFixed(1)}px/cell`;
       els.driftBadge.classList.remove('is-drift');
       els.driftBadge.classList.add('is-exact');
       readoutText = `✓ ${state.lastSnappedLabel}`;
     } else {
       isExactState = true;
-      els.driftBadge.textContent = `${state.ppg.toFixed(1)}px exact`;
+      els.driftBadge.textContent = `${state.ppg.toFixed(1)}px/cell`;
       els.driftBadge.classList.remove('is-drift');
       els.driftBadge.classList.add('is-exact');
-      readoutText = `${state.ppg.toFixed(1)}px Foundry exact · 0.00px edge error`;
+      readoutText = `${state.ppg.toFixed(1)}px per cell · check the far edge`;
     }
 
     if (els.calibrationReadout && els.calibrationReadoutText) {
@@ -2212,8 +2392,8 @@ function round2(v) {
 
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
 }
 
 function slugify(str) {

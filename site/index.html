@@ -11,14 +11,14 @@
     <title>GridWallVTT — Zero-Upload Battlemap Prep Studio</title>
     <meta
       name="description"
-      content="Zero-upload battlemap prep studio for Foundry VTT, Roll20 &amp; Owlbear Rodeo. Snap sub-pixel grid drift, auto-trace vector dungeon walls, preview  raycast Fog-of-War &amp; export .dd2vtt / Foundry v12-v13 JSON."
+      content="Align your battlemap grid, trace walls and preview sight lines in your browser. Export PNG, WebP or .dd2vtt. Pro pairs a Foundry scene with its map in one ZIP."
     />
     <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="GridWallVTT — Zero-Upload Battlemap Prep Studio" />
     <meta
       property="og:description"
-      content="Zero-upload battlemap prep studio for Foundry VTT, Roll20 &amp; Owlbear Rodeo. Snap sub-pixel grid drift, auto-trace vector dungeon walls, preview  raycast Fog-of-War &amp; export .dd2vtt / Foundry v12-v13 JSON."
+      content="Align your battlemap grid, trace walls and preview sight lines in your browser. Export PNG, WebP or .dd2vtt. Pro pairs a Foundry scene with its map in one ZIP."
     />
     <meta property="og:url" content="https://santoro-capital-ug.github.io/gridwallvtt/" />
     <meta property="og:site_name" content="GridWallVTT" />
@@ -47,7 +47,7 @@
             "price": "0",
             "priceCurrency": "USD"
           },
-          "description": "Zero-upload battlemap prep studio for Foundry VTT, Roll20 & Owlbear Rodeo. Eliminates fractional grid drift, auto-traces dungeon walls with polygon reduction, simulates  line-of-sight raycasting, and exports .dd2vtt & Foundry VTT scene JSON.",
+          "description": "Align a grid and trace walls locally. Export a PNG, optional WebP or Universal VTT map. Pro includes Foundry scene JSON and the matching image in a ZIP.",
           "url": "https://santoro-capital-ug.github.io/gridwallvtt/",
           "featureList": [
             "2-Point battlemap grid drift calibration",
@@ -67,7 +67,7 @@
               "name": "How does GridWallVTT fix battlemap grid drift in Foundry VTT and Roll20?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Many digital battlemaps suffer from fractional grid sizes such as 71.3px or 142.7px, causing VTT grids to drift further out of alignment the farther tokens move across the canvas. GridWallVTT's 2-point calibration computes the exact affine transformation and resamples the canvas to clean integer grid sizes (e.g. 70px, 100px, 140px) without blurry distortion."
+                "text": "Measure a span of several squares in both directions. Set the target pixels per cell and choose whether to trim the edges. Check alignment in the opposite corner after exporting."
               }
             },
             {
@@ -91,7 +91,7 @@
               "name": "Which virtual tabletop (VTT) formats are supported for export?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "GridWallVTT exports Universal VTT (.dd2vtt v0.3) compatible with Foundry VTT, Roll20, and Owlbear Rodeo, as well as native Foundry VTT v12 and v13 Scene JSON files with walls, doors, windows, and light sources pre-configured."
+                "text": "A .dd2vtt file includes the selected image, grid, walls and lights. Check your importer for support. Pro saves Foundry v12/v13 scene JSON with the matching image in a ZIP or as a separate JSON file."
               }
             }
           ]
@@ -238,12 +238,12 @@
         <section class="panel" aria-labelledby="sec-grid">
           <div class="panel-head">
             <h2 id="sec-grid">3. Fix Grid &amp; Auto-Trace Walls</h2>
-            <span id="driftBadge" class="metric-pill">70.0px exact</span>
+            <span id="driftBadge" class="metric-pill">70px/cell</span>
           </div>
 
           <div class="primary-actions-stack">
             <button id="btnApplyResample" type="button" class="btn btn-accent btn-full">
-              ⚡ Snap Grid &amp; Optimize WebP
+              ⚡ Snap grid to cells
             </button>
             <button id="btnAutoWall" type="button" class="btn btn-accent btn-full">
               ✨ Auto-Trace Dungeon Walls
@@ -255,10 +255,10 @@
           </div>
 
           <details class="advanced-drawer">
-            <summary>Grid &amp; Wall Fine-Tuning (Target px, WebP, Ink Threshold)</summary>
+            <summary>Grid &amp; wall settings</summary>
             <div class="drawer-body">
               <div class="drawer-group">
-                <div class="drawer-group-title">Grid Calibration &amp; WebP</div>
+                <div class="drawer-group-title">Grid and image size</div>
                 <div class="field-row-grid">
                   <label class="field-col">
                     <span>Cols (sq)</span>
@@ -289,20 +289,15 @@
                 </div>
                 <div id="calibrationReadout" class="calibration-readout is-exact" role="status" aria-live="polite">
                   <span class="cal-dot" aria-hidden="true"></span>
-                  <span id="calibrationReadoutText">70.0px Foundry exact · 0.00px edge error</span>
+                  <span id="calibrationReadoutText">70px per cell</span>
                 </div>
-                <label class="range-field">
+                <label class="range-field" id="qualityControl">
                   <div class="range-top">
-                    <span>WebP Compression Quality</span>
+                    <span>WebP quality</span>
                     <strong id="webpQualityVal">82%</strong>
                   </div>
                   <input id="webpQuality" type="range" min="45" max="95" value="82" />
                 </label>
-                <div id="sizeSavingsBox" class="savings-box">
-                  <span>Original: <strong id="origBytes">—</strong></span>
-                  <span>WebP: <strong id="webpBytes">—</strong></span>
-                  <span id="savingsPct" class="savings-pct">—</span>
-                </div>
               </div>
 
               <div class="drawer-divider" aria-hidden="true"></div>
@@ -370,13 +365,30 @@
             <button id="btnExportDD2VTT" type="button" class="btn btn-primary btn-full">
               ⬇ Export Universal VTT (.dd2vtt)
             </button>
-            <button id="btnExportFoundry" type="button" class="btn btn-secondary btn-full">
-              ⬇ Foundry v12/v13 Scene JSON <span class="pro-tag">PRO</span>
-            </button>
+            <div class="scene-row" role="group" aria-label="Foundry scene exports, Pro">
+              <button id="btnFoundryBundle" type="button" class="btn btn-secondary" aria-label="Foundry scene and image ZIP, Pro">
+                ↓ Foundry ZIP <span class="pro-tag">PRO</span>
+              </button>
+              <button id="btnExportFoundry" type="button" class="btn btn-secondary" aria-label="Foundry scene JSON only, Pro">JSON only</button>
+            </div>
+            <div class="map-image-row">
+              <select id="mapFormat" aria-label="Map image format" aria-describedby="imageHint">
+                <option value="png">PNG</option>
+                <option value="webp">WebP</option>
+              </select>
+              <button id="btnExportWebP" type="button" class="btn btn-secondary">↓ Save PNG</button>
+              <button id="btnImageZip" type="button" class="btn btn-secondary">Image ZIP</button>
+            </div>
+            <div id="sizeSavingsBox" class="savings-box">
+              <span>Input <strong id="origBytes">—</strong></span>
+              <span><span id="outputFormat">Image</span> <strong id="webpBytes">—</strong></span>
+              <span id="savingsPct" class="savings-pct">—</span>
+            </div>
+            <p id="imageHint" aria-live="polite">Save a matching map image for your scene.</p>
           </div>
 
           <details class="advanced-drawer">
-            <summary>Torch Radius, WebP Download &amp; Free Limits</summary>
+            <summary>Torch radius and free limits</summary>
             <div class="drawer-body">
               <label class="range-field">
                 <div class="range-top">
@@ -396,10 +408,6 @@
                   <strong id="meterWalls">0 / 40 Free</strong>
                 </div>
               </div>
-
-              <button id="btnExportWebP" type="button" class="btn btn-secondary btn-full">
-                ⬇ Download Optimized .webp Image
-              </button>
             </div>
           </details>
         </section>
@@ -454,7 +462,7 @@
           <canvas id="studioCanvas" aria-label="Battlemap editor canvas with grid overlay, walls, portals, and live torch fog-of-war"></canvas>
           <div id="canvasCalPill" class="canvas-cal-pill" hidden role="status" aria-live="polite">
             <span class="cal-dot" aria-hidden="true"></span>
-            <span id="canvasCalPillText">71.3px drift → 70.0px Foundry exact · 0.00px edge error</span>
+            <span id="canvasCalPillText">71.3px drift → 70px per cell</span>
           </div>
           <div id="canvasTorchHint" class="canvas-torch-hint" aria-hidden="true">🔥 Drag torch to test shadows · 🚪 Click door to open/close · Keys 1–6</div>
         </div>
@@ -500,7 +508,7 @@
             <p class="price">$0 <span>forever</span></p>
             <ul>
               <li>2-Point Grid Drift Calibration &amp; Snap</li>
-              <li>WebP Compression &amp; Live Savings Preview</li>
+              <li>PNG export and WebP where supported</li>
               <li>1-Click Auto-Wall &amp; Smart Room Flood-Fill</li>
               <li>Live Torch &amp; Fog-of-War Preview</li>
               <li><code>.dd2vtt</code> export up to <strong>20×20 grid &amp; 40 walls</strong></li>
@@ -510,9 +518,9 @@
             <h3>Pro Cartographer</h3>
             <p class="price">$15 <span>one-time</span></p>
             <ul>
-              <li>Unlimited 8K Battlemap Resolution &amp; Grid Size</li>
+              <li>Larger maps and grids within browser memory limits</li>
               <li>Unlimited Walls, Doors, Windows &amp; Lights</li>
-              <li>Native <strong>Foundry VTT v12 / v13 Scene JSON</strong> Export</li>
+              <li><strong>Foundry v12/v13</strong> scene JSON and matching map in one ZIP</li>
               <li>Multi-Map Batch Queue Processing</li>
               <li>Local Adventure PDF Map Extractor (Zero-Upload)</li>
             </ul>

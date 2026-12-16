@@ -31,6 +31,14 @@ Download the ZIP and open **START-HERE.html** after extracting it. Activation re
 - [Extract Battlemaps from Adventure PDFs for Foundry VTT in your browser](https://santoro-capital-ug.github.io/gridwallvtt/pdf-to-foundry-vtt-battlemap-extractor.html)
 - [Fix Misaligned Roll20 & Owlbear Rodeo Battlemap Grids](https://santoro-capital-ug.github.io/gridwallvtt/roll20-battlemap-grid-alignment-fixer.html)
 
+## Take the map to your tabletop
+
+- **Image only** saves a lossless PNG by default. Choose WebP where supported to compare size and detail. **Image ZIP** contains the selected map without scene data.
+- **Universal VTT** embeds the selected image. If an importer does not support WebP, switch to PNG and export again.
+- **Foundry ZIP** in Pro pairs scene JSON with the matching image. Extract the ZIP, upload the image to your world, import the JSON into a new scene, and select the uploaded file as its background. Verify grid alignment and walls before play. **JSON only** is available if you already have the image.
+
+See [Foundry media guidance](https://foundryvtt.com/article/media/) and [Roll20 image guidance](https://help.roll20.net/hc/en-us/articles/360039734913-Tabletop-Overview). Browsers without [WebP canvas export](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toDataURL) use PNG.
+
 ## Run locally
 
 From the repository root, serve the public folder on loopback and open [the local app](http://127.0.0.1:8080/).

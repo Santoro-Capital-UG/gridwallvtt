@@ -14,6 +14,9 @@ import zlib from 'node:zlib';
 
 import {
   FREE_LIMITS,
+  readCanvasImage,
+  buildMapZip,
+  reusablePng,
   PRO_PUBLIC_KEY_SPKI_B64URL,
   autoDetectWallsFromRGBA,
   computeGridResamplePlan,
@@ -129,6 +132,63 @@ function decodePngToRGBA(filePath) {
 }
 
 console.log('\n🧪 GridWallVTT Automated Verification Suite\n');
+
+await test('Map images use the actual encoder, signature and byte size', () => {
+  const png = fs.readFileSync(path.join(SITE_DIR, 'samples/dungeon_bw.png'));
+  const prefix = 'data:image/png;base64,';
+  const picture = readCanvasImage(prefix + png.toString('base64'));
+  assert.equal(picture.mime, 'image/png');
+  assert.equal(picture.extension, 'png');
+  assert.equal(picture.bytes, png.length);
+  const webp = 'UklGRhoAAABXRUJQVlA4TA4AAAAvAAAAAAcQEf0PRET/Aw==';
+  const result = readCanvasImage('data:image/webp;base64,' + webp);
+  assert.equal(result.label, 'WebP');
+  assert.equal(result.extension, 'webp');
+  assert.equal(result.bytes, Buffer.from(webp, 'base64').length);
+  for (const bad of ['data:,', 'data:image/jpeg;base64,/9j/', prefix + 'AAA=', prefix + webp,
+    'data:image/webp;base64,' + png.toString('base64')]) {
+    assert.throws(() => readCanvasImage(bad));
+  }
+});
+
+await test('Reuse only unmodified, matching static PNGs without extra data', () => {
+  const png = fs.readFileSync(path.join(SITE_DIR, 'samples/dungeon_bw.png'));
+  assert.ok(reusablePng(png, 980, 700));
+  assert.equal(reusablePng(png, 700, 980), false);
+  assert.equal(reusablePng(png.subarray(0, -1), 980, 700), false);
+  assert.equal(reusablePng(Buffer.concat([png, Buffer.from('extra')]), 980, 700), false);
+  const damaged = Buffer.from(png);
+  damaged[62] ^= 1;
+  assert.equal(reusablePng(damaged, 980, 700), false);
+  const hugeChunk = Buffer.from(png);
+  hugeChunk.writeUInt32BE(0xffffffff, 33);
+  assert.equal(reusablePng(hugeChunk, 980, 700), false);
+  // A valid ancillary tEXt chunk must still go through the canvas.
+  const text = Buffer.from('0000000974455874696e666f00746573743d7869c5', 'hex');
+  const extra = Buffer.concat([png.subarray(0, 33), text, png.subarray(33)]);
+  assert.equal(reusablePng(extra, 980, 700), false);
+});
+
+await test('Foundry ZIP pairs a map with its scene and rejects mismatched paths', async () => {
+  const png = fs.readFileSync(path.join(SITE_DIR, 'samples/dungeon_bw.png'));
+  const name = 'sunken-crypt.png';
+  const scene = exportFoundryScene({ name: 'Sunken Crypt', imageFileName: name, mapWidth: 980, mapHeight: 700 });
+  const image = buildMapZip(name, png);
+  const pair = buildMapZip(name, png, scene);
+  assert.equal(pair.type, 'application/zip');
+  assert.ok(pair.size > image.size && image.size > png.length);
+  const data = Buffer.from(await pair.arrayBuffer());
+  assert.equal(data.readUInt32LE(0), 0x04034b50);
+  assert.equal(data.readUInt32LE(data.length - 22), 0x06054b50);
+  assert.equal(data.readUInt16LE(data.length - 12), 2);
+  assert.ok(data.includes(png));
+  assert.ok(data.includes('sunken-crypt-foundry-v13.json'));
+  assert.ok(data.includes(JSON.stringify(scene, null, 2)));
+  assert.throws(() => buildMapZip('another.png', png, scene));
+  assert.throws(() => buildMapZip('../bad.png', png));
+  assert.throws(() => buildMapZip('a/b.png', png));
+  assert.throws(() => buildMapZip('empty.png', new Uint8Array()));
+});
 
 // ----------------------------------------------------------------------------
 // 1. Sub-Pixel 2-Point Grid Resampler (Math + Pixel-Level Drift Removal)
@@ -381,7 +441,7 @@ await test('6. Norm-compliant .dd2vtt (0.3) and Foundry VTT v12/v13 Scene JSON s
   const sampleLights = [{ id: 'l1', x: 140, y: 140, rangePx: 280, color: '#ffc87a' }];
 
   const dd = exportDD2VTT({
-    imageBase64: 'data:image/webp;base64,UklGRhIAAABXRUJQVlA4TAYAAAAvAAAAAAfQ//73v/+BiOh/AAA=',
+    imageBase64: 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA4AAAAvAAAAAAcQEf0PRET/Aw==',
     mapWidth: 980,
     mapHeight: 700,
     ppg: 70,

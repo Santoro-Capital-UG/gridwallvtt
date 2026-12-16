@@ -4,6 +4,8 @@
 
 Files are processed locally. Activate a purchase online with the order number and email on the Gumroad receipt. The ZIP includes the app and example files.
 
+The default map image is PNG. WebP is optional where supported. Universal VTT embeds the selected image. The Pro Foundry ZIP includes a scene JSON and a matching image. Extract both files and select the uploaded map as the scene background.
+
 ## Pages
 
 - [Convert Any Dungeon Map to Universal VTT (.dd2vtt) With Auto-Walls — GridWallVTT](https://santoro-capital-ug.github.io/gridwallvtt/convert-dungeon-map-to-dd2vtt-universal-vtt.html)

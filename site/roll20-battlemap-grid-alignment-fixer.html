@@ -11,7 +11,7 @@
     <title>Fix Misaligned Roll20 &amp; Owlbear Rodeo Battlemap Grids — GridWallVTT</title>
     <meta
       name="description"
-      content="Fix crooked Roll20 &amp; Owlbear Rodeo battlemap grids without fighting Align to Grid. Lock drifting 71.3px Patreon maps to exact 70px or 140px cells and shrink PNGs and check the size before uploading."
+      content="Align your Roll20 or Owlbear Rodeo map across several squares. Crop uneven margins, compare the export size and save a PNG locally."
     />
     <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/roll20-battlemap-grid-alignment-fixer.html" />
     <meta property="og:type" content="article" />
@@ -19,7 +19,7 @@
     <meta property="og:title" content="Fix Misaligned Roll20 &amp; Owlbear Rodeo Battlemap Grids" />
     <meta
       property="og:description"
-      content="Stop fighting Roll20's Align to Grid tool. Snap drifting 71.3px maps to exact 70px/140px squares and compress heavy PNGs and preview the file size — 100% offline."
+      content="Align a map for Roll20 or Owlbear Rodeo. Snap the grid to whole pixels, check the image size and save a PNG in your browser."
     />
     <meta property="og:url" content="https://santoro-capital-ug.github.io/gridwallvtt/roll20-battlemap-grid-alignment-fixer.html" />
     <meta property="og:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
@@ -40,7 +40,7 @@
         {
           "@type": "TechArticle",
           "headline": "Fix Misaligned Roll20 & Owlbear Rodeo Battlemap Grids",
-          "description": "How Dungeon Masters eliminate grid drift in Roll20 and Owlbear Rodeo by snapping uneven fractional battlemap cells to exact 70px or 140px grids and compressing heavy PNGs to WebP offline.",
+          "description": "Align a battlemap grid across several squares, crop uneven borders and compare image sizes before uploading to your tabletop.",
           "url": "https://santoro-capital-ug.github.io/gridwallvtt/roll20-battlemap-grid-alignment-fixer.html",
           "image": "https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png",
           "publisher": {
@@ -51,7 +51,7 @@
         {
           "@type": "HowTo",
           "name": "How to Align Any Battlemap Grid for Roll20 & Owlbear Rodeo",
-          "description": "Measure 5 to 8 grid squares on a crooked map, snap every cell to exact 70px (Roll20) or 140px (Owlbear Rodeo), trim uneven borders, and export lightweight WebP or .dd2vtt offline.",
+          "description": "Measure the span between printed grid lines. Choose a target cell size, trim the margins and save a PNG for your tabletop.",
           "totalTime": "PT10S",
           "tool": [
             {
@@ -76,13 +76,13 @@
               "@type": "HowToStep",
               "position": 3,
               "name": "Choose 70px for Roll20 or 140px for Owlbear Rodeo",
-              "text": "Pick 70 px (Roll20 / Standard) or 140 px (HD / Owlbear), keep Crop to exact cells checked to strip uneven outer margins, and click Snap Grid & Optimize WebP."
+              "text": "Pick a cell size such as 70 or 140 pixels, enable Crop to exact cells if needed and press Snap grid to cells."
             },
             {
               "@type": "HowToStep",
               "position": 4,
               "name": "Drop Into Roll20 or Owlbear With Exact Cell Counts",
-              "text": "Download the optimized WebP image or .dd2vtt bundle and set your Roll20 page or Owlbear map dimensions to the exact reported grid count — zero stretch-handle guesswork."
+              "text": "Save a PNG, check the file size and set the tabletop map dimensions to the reported column and row counts. Inspect a corner far from the starting point."
             }
           ]
         },
@@ -107,10 +107,10 @@
             },
             {
               "@type": "Question",
-              "name": "Can I compare the WebP file size before uploading?",
+              "name": "Which image format should I use for Roll20?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Compare the displayed byte size with your current plan limit. The result depends on the map, dimensions and quality setting."
+                "text": "Choose PNG for Roll20. Compare the output size with your upload limit. If your importer supports WebP, you can also try different quality settings. Either format can be larger than the original."
               }
             },
             {
@@ -185,7 +185,7 @@
             Fix Misaligned <span class="brass-highlight">Roll20 &amp; Owlbear Rodeo</span> Battlemap Grids
           </h1>
           <p class="guide-lead">
-            <strong>In plain terms:</strong> Roll20's built-in "Align to Grid" box drifts because Patreon &amp; Reddit maps hide uneven borders and 71.3px fractional squares. Drop your map into GridWallVTT, drag two brass handles across 5 squares, lock every tile to exact <strong>70px (Roll20)</strong> or <strong>140px (Owlbear)</strong>, and compress bloated 20MB PNGs under Roll20's upload cap — 100% offline.
+            If printed grid lines drift away from the tabletop grid, measure several squares at once. Set the two handles on intersections, count columns and rows, then try <strong>70 or 140 pixels per cell</strong>. Save a PNG and check the opposite corner after import.
           </p>
           <div class="guide-hero-actions">
             <a href="./index.html?demo=tavern" class="btn btn-primary">
@@ -197,19 +197,19 @@
           </div>
           <div class="guide-meta-strip">
             <span>⚡ Two-point Grid Lock</span>
-            <span>📦 Preview WebP size</span>
+            <span>Compare image sizes</span>
             <span>🔒 100% Local · Zero Uploads</span>
           </div>
         </div>
 
         <!-- Bespoke Roll20 & Owlbear Grid Fix Blueprint SVG -->
-        <aside class="blueprint-card" aria-label="Roll20 and Owlbear Rodeo grid alignment and file size comparison diagram">
+        <aside class="blueprint-card" aria-label="Roll20 and Owlbear Rodeo grid alignment example">
           <div class="blueprint-head">
             <span class="blueprint-title">Roll20 70px &amp; Owlbear 140px Snap</span>
-            <span class="badge badge-trust">WebP preview</span>
+            <span class="badge badge-trust">PNG export</span>
           </div>
           <div class="blueprint-stage">
-            <svg class="blueprint-svg" viewBox="0 0 520 264" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before and after comparison showing a Roll20 Align to Grid failure with an 18.4 MB PNG and crooked border on the left, transformed into an exact 70px Roll20 and 140px Owlbear map at 1.9 MB WebP with 0.00px edge error on the right">
+            <svg class="blueprint-svg" viewBox="0 0 520 264" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of the same rectangular map before and after cropping the margin and matching the tabletop grid.">
               <defs>
                 <linearGradient id="r20Div" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#D4A24C" stop-opacity="0.2" />
@@ -237,9 +237,9 @@
               <!-- Red warning pill -->
               <rect x="24" y="22" width="170" height="22" rx="4" fill="rgba(194,67,59,0.22)" stroke="#C2433B" />
               <text x="33" y="36" fill="#F8A8A2" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">ROLL20 3×3 ALIGN DRIFT</text>
-              <!-- Oversize file tag -->
+              <!-- Original map label -->
               <rect x="24" y="224" width="152" height="18" rx="4" fill="rgba(194,67,59,0.16)" />
-              <text x="30" y="236" fill="#F8A8A2" font-family="ui-monospace, monospace" font-size="9.2" font-weight="700">18.4 MB PNG · ORIGINAL</text>
+              <text x="30" y="236" fill="#F8A8A2" font-family="ui-monospace, monospace" font-size="9.2" font-weight="700">ORIGINAL · UNEVEN MARGIN</text>
 
               <!-- CENTER DIVIDER -->
               <line x1="260" y1="16" x2="260" y2="248" stroke="url(#r20Div)" stroke-width="1.5" />
@@ -267,7 +267,7 @@
               <rect x="284" y="22" width="174" height="22" rx="4" fill="rgba(62,142,110,0.2)" stroke="#3E8E6E" />
               <text x="292" y="36" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">70px / 140px EXACT CROP</text>
               <rect x="284" y="224" width="176" height="18" rx="4" fill="rgba(62,142,110,0.16)" />
-              <text x="290" y="236" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="9.2" font-weight="700">1.9 MB WebP · 0.00px DRIFT</text>
+              <text x="290" y="236" fill="#7EE3B6" font-family="ui-monospace, monospace" font-size="9.2" font-weight="700">CROPPED · ALIGNED GRID</text>
             </svg>
           </div>
           <div class="blueprint-footer">
@@ -307,11 +307,11 @@
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
             </div>
-            <span class="vc-step">Step 02 · Compress WebP</span>
+            <span class="vc-step">Step 02 · Check the map</span>
           </div>
           <h2>Check the output size</h2>
           <p>
-            Compare the WebP export with your original. Zoom in on grid lines, runes and small labels before choosing a file size.
+            Compare the input and output sizes below the download buttons. Save a copy and zoom in on the grid, labels and small details. A higher resolution can increase the file size.
           </p>
         </article>
 
@@ -325,9 +325,9 @@
             </div>
             <span class="vc-step">Step 03 · Optional Walls</span>
           </div>
-          <h2>Export WebP or .dd2vtt Walls</h2>
+          <h2>Save an image or include walls</h2>
           <p>
-            Need a flat aligned image for Roll20's Map Layer or Owlbear? Download the exact-grid <code>.webp</code>. Want dynamic walls &amp; doors too? Export <code>.dd2vtt</code> in one click.
+            Choose <strong>Save PNG</strong> for an aligned map. If your tabletop has a compatible importer for walls and doors, use <code>.dd2vtt</code> instead. The file embeds the image.
           </p>
         </article>
       </section>
@@ -368,7 +368,7 @@
             <tbody>
               <tr>
                 <th scope="row">Roll20 "Align to Grid" (3×3)</th>
-                <td>Drifts 15–30px on large maps with fractional cells.</td>
+                <td>Small measurement errors can add up across large maps.</td>
                 <td>Large PNGs may exceed upload limits.</td>
                 <td>Cannot trim uneven margins; manual walling later.</td>
               </tr>
@@ -381,13 +381,13 @@
               <tr>
                 <th scope="row">Photoshop / GIMP + TinyPNG</th>
                 <td>Two separate tools; manual pixel math required.</td>
-                <td>Requires uploading commercial maps to cloud compressors.</td>
+                <td>Uploading to a separate compression site is optional.</td>
                 <td>No walls, doors, or VTT lighting support.</td>
               </tr>
               <tr class="row-highlight">
                 <th scope="row">GridWallVTT Workbench</th>
-                <td><strong>0.00px edge error</strong> locked to exact 70px or 140px squares.</td>
-                <td><strong>Instant offline WebP</strong> shrinks maps 60–80% below 5MB.</td>
+                <td>Resample to whole-pixel cells and check the far edge.</td>
+                <td>Compare actual input and export sizes locally.</td>
                 <td><strong>Auto-crops margins</strong> + optional <code>.dd2vtt</code> walls &amp; doors.</td>
               </tr>
             </tbody>
@@ -411,13 +411,13 @@
           <div class="step-card">
             <h3>3. Pick 70px (Roll20) or 140px (Owlbear)</h3>
             <p>
-              Select <code>70 px (Roll20 / Std)</code> or <code>140 px (HD / Owlbear)</code>, keep <strong>Crop to exact cells</strong> checked, check your live WebP file size savings, and press <strong>Snap Grid &amp; Optimize WebP</strong>.
+              Choose a cell size, keep <strong>Crop to exact cells</strong> checked if you want to trim the edges, and press <strong>Snap grid to cells</strong>.
             </p>
           </div>
           <div class="step-card">
             <h3>4. Drop Into Roll20 or Owlbear</h3>
             <p>
-              Click <strong>Download Optimized .webp Image</strong> (or export <code>.dd2vtt</code> if you traced walls). In Roll20 or Owlbear, set the grid dimensions to the exact column × row count shown in the top bar — every square snaps cleanly wall-to-wall.
+              Choose <strong>Save PNG</strong>. Upload the image to your tabletop and use the column and row counts shown in GridWallVTT. Check lines at both corners before placing tokens.
             </p>
           </div>
         </div>
@@ -435,7 +435,7 @@
               🏰 Open Sunken Crypt Demo
             </a>
             <a href="https://santorocapital.gumroad.com/l/gridwallvtt-pro" target="_blank" rel="noopener noreferrer" class="btn btn-pro">
-              ✦ Unlock Unlimited Pro ($15)
+              ✦ Unlock Pro ($15)
             </a>
           </div>
         </section>
@@ -452,21 +452,21 @@
           <details class="faq-item">
             <summary>Should I export 70px or 140px for Owlbear Rodeo vs. Roll20?</summary>
             <p>
-              Choose <strong>70 px</strong> for Roll20 so your map matches Roll20's 70px unit grid natively and compare file size with your current upload limit. Choose <strong>140 px</strong> for Owlbear Rodeo 2.0 to enjoy sharp zoomed-in detail with lightweight WebP loading.
+              A 70-pixel cell gives you a smaller canvas. A 140-pixel cell doubles the width and height at the same grid count. Choose the size that suits your source image and target scene.
             </p>
           </details>
 
           <details class="faq-item">
-            <summary>Does Roll20 support WebP battlemaps exported from GridWallVTT?</summary>
+            <summary>Which image format should I use for Roll20?</summary>
             <p>
-              <strong>Yes!</strong> Roll20, Owlbear Rodeo, and Foundry VTT all support <code>.webp</code> natively. Switching from uncompressed Patreon PNG to 82% quality WebP typically cuts file sizes by 65% to 85% with virtually zero visible difference on the tabletop.
+              <a href="https://help.roll20.net/hc/en-us/articles/360039734913-Tabletop-Overview">Roll20 lists PNG with transparency</a>. Choose PNG for Roll20. Compare the output size with your upload limit. If your importer supports WebP, you can also try different quality settings. Either format can be larger than the original.
             </p>
           </details>
 
           <details class="faq-item">
             <summary>Are my maps uploaded to a server when I align or compress them?</summary>
             <p>
-              <strong>Never.</strong> GridWallVTT runs 100% inside your browser with a strict <code>connect-src 'none'</code> security policy that physically blocks outbound uploads. Even if you unplug your Wi-Fi, grid alignment and WebP export work at full speed.
+              GridWallVTT processes maps locally. Once the editor has loaded, you can disconnect and still align the grid and save images. Uploading the result to your tabletop is a separate step.
             </p>
           </details>
         </div>
