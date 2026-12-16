@@ -1437,6 +1437,18 @@ export async function verifyProLicenseKey(
     if (!isValid) {
       return { valid: false, error: 'Invalid cryptographic Ed25519 signature.', payload: null };
     }
+    // Public test credentials from early releases must not confer paid access.
+    // Match only those exact, signed payloads, never names, prefixes or purchase dates.
+    const retired = [
+      'f89ed42161cdb268c434adc12c41a370eb1b0d06f6e78fe066385992c7013c20',
+    ];
+    const fingerprint = new Uint8Array(await globalThis.crypto.subtle.digest(
+      'SHA-256', new TextEncoder().encode(parsed.payloadB64Url)
+    ));
+    if (retired.includes(Array.from(fingerprint, octet => octet.toString(16).padStart(2, '0')).join(''))) {
+      return { valid: false, error: 'This published test credential cannot activate a purchase. Please use your receipt.', payload: null };
+    }
+
     return {
       valid: true,
       error: null,

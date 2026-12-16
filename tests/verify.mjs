@@ -4,6 +4,7 @@
  * Zero external dependencies — runs directly with `node workspace/tests/verify.mjs`.
  */
 
+import {temporaryLicenses} from './temporary-licenses.mjs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -31,12 +32,9 @@ import {
 import { SAMPLES } from '../site/samples_bundle.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '..');
-const SITE_DIR = path.join(REPO_ROOT, 'site');
+const WORKSPACE_DIR = path.resolve(__dirname, '..');
+const SITE_DIR = path.join(WORKSPACE_DIR, 'site');
 
-// Genuine demo key signed with the public key PRO_PUBLIC_KEY_SPKI_B64URL
-const DEMO_LICENSE_KEY =
-  'GWPRO-eyJwIjoiR1dQUk8iLCJ0IjoiUFJPIiwiaSI6IkRFTU8tMjAyNi1JTlZFU1RPUi0wMDEiLCJlIjoiaW52ZXN0b3ItZGVtb0Bncmlkd2FsbHZ0dC5sb2NhbCIsInYiOjF9.Y43m7KaWMNa72OJpt1j6nJkpZu9xjVI4yp7ruGPuodZ8HQR1WFvWdtixK-xcgss8apjHTGBmhoARCogDVviBBg';
 
 let passed = 0;
 let failed = 0;
@@ -509,35 +507,38 @@ await test('7. Free-Tier Limit Gate enforces 20x20 / 40-wall & Pro features clea
 // 8. Offline WebCrypto Ed25519 License Verification (Accept & Reject)
 // ----------------------------------------------------------------------------
 await test('8. Offline WebCrypto Ed25519 License Verification accepts genuine key & rejects tampered/forged keys', async () => {
-  // Valid key must be accepted
-  const validRes = await verifyProLicenseKey(DEMO_LICENSE_KEY);
+  const tmp=temporaryLicenses();
+  const kp={demoLicenseKey:tmp.fixture('GWPRO',{p:'GWPRO',t:'PRO',i:'fixture',v:1})};
+  const verifyFixture=key=>verifyProLicenseKey(key,tmp.derUrl);
+  assert.equal((await verifyProLicenseKey(kp.demoLicenseKey,PRO_PUBLIC_KEY_SPKI_B64URL)).valid,false);
+  const validRes = await verifyFixture(kp.demoLicenseKey);
   assert.equal(validRes.valid, true, `Expected valid demo key, got error: ${validRes.error}`);
   assert.equal(validRes.payload.p, 'GWPRO');
   assert.equal(validRes.payload.t, 'PRO');
 
   // Tampered payload (flip one character) must be rejected
-  const [prefixAndPayload, sig] = DEMO_LICENSE_KEY.split('.');
+  const [prefixAndPayload, sig] = kp.demoLicenseKey.split('.');
   const body = prefixAndPayload.slice('GWPRO-'.length);
   const flippedChar = body[5] === 'A' ? 'B' : 'A';
   const tamperedPayloadKey = `GWPRO-${body.slice(0, 5)}${flippedChar}${body.slice(6)}.${sig}`;
-  const badPayloadRes = await verifyProLicenseKey(tamperedPayloadKey);
+  const badPayloadRes = await verifyFixture(tamperedPayloadKey);
   assert.equal(badPayloadRes.valid, false, 'Tampered payload must be rejected');
 
   // Tampered signature must be rejected
   const flippedSigChar = sig[4] === 'A' ? 'B' : 'A';
   const tamperedSigKey = `${prefixAndPayload}.${sig.slice(0, 4)}${flippedSigChar}${sig.slice(5)}`;
-  const badSigRes = await verifyProLicenseKey(tamperedSigKey);
+  const badSigRes = await verifyFixture(tamperedSigKey);
   assert.equal(badSigRes.valid, false, 'Tampered signature must be rejected');
 
   // Forged key signed with a rogue Ed25519 keypair must be rejected
   const rogue = crypto.generateKeyPairSync('ed25519');
   const forgedPayload = Buffer.from(JSON.stringify({ p: 'GWPRO', t: 'PRO', i: 'FORGED' })).toString('base64url');
   const forgedSig = crypto.sign(null, Buffer.from(forgedPayload, 'utf8'), rogue.privateKey).toString('base64url');
-  const forgedRes = await verifyProLicenseKey(`GWPRO-${forgedPayload}.${forgedSig}`);
+  const forgedRes = await verifyFixture(`GWPRO-${forgedPayload}.${forgedSig}`);
   assert.equal(forgedRes.valid, false, 'Key signed by rogue private key must be rejected');
 
   // Malformed prefix must be rejected
-  const malformedRes = await verifyProLicenseKey('FAKE-12345.67890');
+  const malformedRes = await verifyFixture('FAKE-12345.67890');
   assert.equal(malformedRes.valid, false);
 });
 
