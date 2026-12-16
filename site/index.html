@@ -8,29 +8,29 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"
     />
-    <title>GridWallVTT — Zero-Upload 3-Minute Battlemap Prep Studio</title>
+    <title>GridWallVTT — Zero-Upload Battlemap Prep Studio</title>
     <meta
       name="description"
-      content="Zero-upload battlemap prep studio for Foundry VTT, Roll20 &amp; Owlbear Rodeo. Snap sub-pixel grid drift, auto-trace vector dungeon walls, preview 60fps raycast Fog-of-War &amp; export .dd2vtt / Foundry v12-v13 JSON."
+      content="Zero-upload battlemap prep studio for Foundry VTT, Roll20 &amp; Owlbear Rodeo. Snap sub-pixel grid drift, auto-trace vector dungeon walls, preview  raycast Fog-of-War &amp; export .dd2vtt / Foundry v12-v13 JSON."
     />
     <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="GridWallVTT — Zero-Upload 3-Minute Battlemap Prep Studio" />
+    <meta property="og:title" content="GridWallVTT — Zero-Upload Battlemap Prep Studio" />
     <meta
       property="og:description"
-      content="Zero-upload battlemap prep studio for Foundry VTT, Roll20 &amp; Owlbear Rodeo. Snap sub-pixel grid drift, auto-trace vector dungeon walls, preview 60fps raycast Fog-of-War &amp; export .dd2vtt / Foundry v12-v13 JSON."
+      content="Zero-upload battlemap prep studio for Foundry VTT, Roll20 &amp; Owlbear Rodeo. Snap sub-pixel grid drift, auto-trace vector dungeon walls, preview  raycast Fog-of-War &amp; export .dd2vtt / Foundry v12-v13 JSON."
     />
     <meta property="og:url" content="https://santoro-capital-ug.github.io/gridwallvtt/" />
     <meta property="og:site_name" content="GridWallVTT" />
     <meta property="og:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="720" />
-    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing 60fps raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
+    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing  raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="GridWallVTT — Zero-Upload Battlemap Prep Studio" />
     <meta
       name="twitter:description"
-      content="Snap fractional grid drift, auto-trace walls, test LoS raycasting, and export .dd2vtt &amp; Foundry VTT Scene JSON. 100% offline in your browser."
+      content="Snap fractional grid drift, auto-trace walls, test LoS raycasting, and export .dd2vtt &amp; Foundry VTT Scene JSON. Local map processing."
     />
     <meta name="twitter:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
     <script type="application/ld+json">
@@ -47,13 +47,13 @@
             "price": "0",
             "priceCurrency": "USD"
           },
-          "description": "Zero-upload battlemap prep studio for Foundry VTT, Roll20 & Owlbear Rodeo. Eliminates fractional grid drift, auto-traces dungeon walls with polygon reduction, simulates 60fps line-of-sight raycasting, and exports .dd2vtt & Foundry VTT scene JSON.",
+          "description": "Zero-upload battlemap prep studio for Foundry VTT, Roll20 & Owlbear Rodeo. Eliminates fractional grid drift, auto-traces dungeon walls with polygon reduction, simulates  line-of-sight raycasting, and exports .dd2vtt & Foundry VTT scene JSON.",
           "url": "https://santoro-capital-ug.github.io/gridwallvtt/",
           "featureList": [
             "2-Point battlemap grid drift calibration",
             "Automatic dungeon wall contour tracing with polygon simplification",
             "Smart room color-flood detection",
-            "60fps real-time 2D line-of-sight raycast testing",
+            " real-time 2D line-of-sight raycast testing",
             "Universal VTT (.dd2vtt) and Foundry VTT v12/v13 Scene JSON export",
             "Zero-upload client-side execution with strict CSP connect-src 'none'",
             "Local PDF adventure battlemap extractor"
@@ -75,7 +75,7 @@
               "name": "How does automatic dungeon wall tracing work?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "GridWallVTT analyzes black-and-white or high-contrast dungeon maps (like Dyson Logos or scanned adventure PDFs) using luminance edge filtering and marching contour tracing. It then simplifies polygons to collapse thousands of jagged raster pixels into clean vector wall lines, reducing wall counts by over 90% while keeping VTT rendering fast."
+                "text": "GridWallVTT analyzes black-and-white or high-contrast dungeon maps (like Dyson Logos or scanned adventure PDFs) using luminance edge filtering and marching contour tracing. It then simplifies polygons to collapse thousands of jagged raster pixels into clean vector wall lines for you to review before export."
               }
             },
             {
@@ -83,7 +83,7 @@
               "name": "Are battlemaps uploaded to a server?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "No. GridWallVTT is strictly 100% client-side and enforces a Content Security Policy with connect-src 'none'. Your maps and files never leave your browser, making it completely safe for proprietary or commercial adventure modules."
+                "text": "No. GridWallVTT is strictly 100% client-side and enforces a Content Security Policy with connect-src 'none'. Your maps and files never leave your browser. Use maps you have permission to edit."
               }
             },
             {
@@ -485,7 +485,7 @@
         <div class="dialog-head">
           <div>
             <h2 id="proDialogTitle">GridWallVTT Pro — Lifetime Offline Cartographer License</h2>
-            <p class="dialog-sub">One-time payment via Gumroad · No subscription · Works 100% offline forever</p>
+            <p class="dialog-sub">One payment via Gumroad · Offline app and two sample maps included</p>
           </div>
           <button id="btnClosePro" type="button" class="btn-icon" aria-label="Close Pro dialog">✕</button>
         </div>
@@ -539,9 +539,9 @@
                 rel="noopener"
                 class="activation-link"
               >
-                Convert your Gumroad License Key once into your signed Offline <code>GWPRO-...</code> key &rarr;
+                Get your <code>GWPRO-...</code> key using the order number and email on your receipt &rarr;
               </a>
-              (keeps GridWallVTT 100% offline — your maps never leave your computer).
+              Connect once for activation. Your maps stay on your device.
             </li>
             <li>
               <span>Paste your <code>GWPRO-...</code> key below to unlock offline forever.</span>

@@ -5,7 +5,7 @@
  * 2. Douglas-Peucker Polyline Simplifier & Wall Vertex Snapper
  * 3. 1-Click Auto-Wall Contour Detector (for high-contrast B&W / Dungeon / PDF maps)
  * 4. Smart Color-Flood Room Wall Tracer (for full-color Patreon maps)
- * 5. Live 60fps 2D-Raycast Fog-of-War Visibility Engine
+ * 5. Live  2D-Raycast Fog-of-War Visibility Engine
  * 6. Norm-Compliant `.dd2vtt` (Universal VTT 0.3) & Foundry VTT v12/v13 Scene JSON Exporters
  * 7. Free-Tier Limit Gate & Offline WebCrypto Ed25519 Pro License Verifier
  * 8. Zero-CDN Local PDF Embedded-JPEG Extractor
@@ -853,7 +853,7 @@ export function floodFillRoomWalls(
 }
 
 // ============================================================================
-// 5. LIVE 60FPS 2D-RAYCAST FOG-OF-WAR VISIBILITY ENGINE
+// 5. LIVE interactive 2D-RAYCAST FOG-OF-WAR VISIBILITY ENGINE
 // ============================================================================
 
 /**
@@ -925,7 +925,7 @@ export function isPointVisible(origin, target, segments = []) {
 /**
  * Exact 2D Visibility Polygon computation around a torch/token origin.
  * Casts rays toward every blocking segment endpoint (+- epsilon) plus an even radial ring
- * so circular torch falloff & crisp wall shadows render smoothly at 60fps.
+ * so circular torch falloff & crisp wall shadows render smoothly.
  */
 export function computeVisibilityPolygon(
   origin,

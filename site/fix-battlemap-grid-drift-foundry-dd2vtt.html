@@ -11,7 +11,7 @@
     <title>How to Fix Battlemap Grid Drift in Foundry VTT &amp; Export .dd2vtt — GridWallVTT</title>
     <meta
       name="description"
-      content="Eliminate fractional grid drift (71.3px, 142.7px) on Patreon &amp; PDF battlemaps for Foundry VTT, Roll20, and Owlbear Rodeo. 2-point calibration, auto-walling, clickable doors, and .dd2vtt export in 60 seconds."
+      content="Eliminate fractional grid drift (71.3px, 142.7px) on Patreon &amp; PDF battlemaps for Foundry VTT, Roll20, and Owlbear Rodeo. 2-point calibration, auto-walling, clickable doors, and .dd2vtt export."
     />
     <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/fix-battlemap-grid-drift-foundry-dd2vtt.html" />
     <meta property="og:type" content="article" />
@@ -25,7 +25,7 @@
     <meta property="og:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="720" />
-    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing 60fps raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
+    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing  raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="How to Fix Battlemap Grid Drift in Foundry VTT &amp; Export .dd2vtt" />
     <meta
@@ -50,7 +50,7 @@
         },
         {
           "@type": "HowTo",
-          "name": "How to Fix Battlemap Grid Drift for Foundry VTT in 60 Seconds",
+          "name": "How to Fix Battlemap Grid Drift for Foundry VTT",
           "description": "Calibrate crooked fractional battlemap grids to exact integer pixel sizes, compress to WebP, trace dungeon walls, and export .dd2vtt or Foundry VTT Scene JSON offline.",
           "totalTime": "PT1M",
           "tool": [
@@ -70,7 +70,7 @@
               "@type": "HowToStep",
               "position": 2,
               "name": "Snap to Exact Integer Grid & Optimize WebP",
-              "text": "Select your target square size (70px, 100px, or 140px) and click Snap Grid & Optimize WebP to eliminate edge drift and shrink heavy PNGs by 60 to 80 percent."
+              "text": "Select your target square size (70px, 100px, or 140px) and click Snap Grid & Optimize WebP to eliminate edge drift and compare the WebP size with the original PNG."
             },
             {
               "@type": "HowToStep",
@@ -94,7 +94,7 @@
               "name": "Are my commercial Patreon or PDF battlemaps ever uploaded to a server?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Never. GridWallVTT runs 100% locally inside your browser and enforces a strict security policy (connect-src 'none') that blocks all outbound network requests. Your maps never leave your computer."
+                "text": "Never. GridWallVTT runs 100% locally inside your browser and enforces a strict security policy (connect-src 'none') that restricts outbound connections. Your maps never leave your computer."
               }
             },
             {
@@ -189,7 +189,7 @@
             </a>
           </div>
           <div class="guide-meta-strip">
-            <span>⏱ 60-Second Prep</span>
+            <span>⏱ Grid preview</span>
             <span>🔒 Strict Offline Privacy</span>
             <span>⬇ Foundry v12/v13 · Roll20 · Owlbear</span>
           </div>
@@ -277,7 +277,7 @@
           </div>
           <h2>2-Point Caliper Calibration</h2>
           <p>
-            Drop brass handles <strong>A</strong> &amp; <strong>B</strong> across 5–8 squares to lock uneven 71.3px maps to exact 70px, 100px, or 140px cells and shrink PNGs up to 80% as crisp WebP.
+            Drop brass handles <strong>A</strong> &amp; <strong>B</strong> across 5–8 squares to lock uneven 71.3px maps to exact 70px, 100px, or 140px cells and export a WebP copy.
           </p>
         </article>
 
@@ -367,14 +367,14 @@
               <tr class="row-highlight">
                 <th scope="row">GridWallVTT Workbench</th>
                 <td><strong>0.00px edge error</strong> via 2-point multi-square caliper snap.</td>
-                <td>Crisp pixel-fit resampling + live 60–80% WebP compression.</td>
+                <td>Crisp pixel-fit resampling + adjustable WebP compression.</td>
                 <td><strong>Instant .dd2vtt &amp; Foundry v12/v13 JSON</strong> with doors &amp; lights.</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h2>3. The 60-Second Battlemap Playbook</h2>
+        <h2>3. The Interactive Battlemap Playbook</h2>
         <div class="playbook-steps">
           <div class="step-card">
             <h3>1. Measure Across 5–8 Squares</h3>
@@ -403,9 +403,9 @@
         </div>
 
         <section class="cta-box" aria-label="Launch GridWallVTT">
-          <h3>Ready to prep tonight's battlemap in 60 seconds?</h3>
+          <h3>Ready to prep tonight's battlemap?</h3>
           <p>
-            Free forever for standard encounter maps up to 20×20 squares and 40 wall segments. Zero uploads, zero account, works 100% offline in your browser.
+            Free forever for standard encounter maps up to 20×20 squares and 40 wall segments. Zero uploads, zero account, works Local map processing.
           </p>
           <div class="btn-cta-group">
             <a href="./index.html?demo=tavern" class="btn btn-primary">
@@ -449,12 +449,12 @@
           <div class="related-grid">
             <a href="./roll20-battlemap-grid-alignment-fixer.html" class="related-card">
               <span class="related-card-tag">Roll20 &amp; Owlbear</span>
-              <span class="related-card-title">Fix Misaligned Roll20 &amp; Owlbear Grids in 10 Seconds</span>
-              <span class="related-card-desc">Lock crooked maps to 70px/140px and beat Roll20's 5MB–10MB upload cap with crisp WebP.</span>
+              <span class="related-card-title">Fix Misaligned Roll20 &amp; Owlbear Grids</span>
+              <span class="related-card-desc">Lock crooked maps to 70px/140px and preview the file size with crisp WebP.</span>
             </a>
             <a href="./pdf-to-foundry-vtt-battlemap-extractor.html" class="related-card">
               <span class="related-card-tag">Adventure PDFs</span>
-              <span class="related-card-title">Extract Battlemaps from Adventure PDFs (100% Offline)</span>
+              <span class="related-card-title">Extract Battlemaps from Adventure PDFs in your browser</span>
               <span class="related-card-desc">Pull full-resolution maps from Paizo &amp; 5e module PDFs with zero server uploads.</span>
             </a>
             <a href="./convert-dungeon-map-to-dd2vtt-universal-vtt.html" class="related-card">

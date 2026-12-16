@@ -8,7 +8,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"
     />
-    <title>Extract Battlemaps from Adventure PDFs for Foundry VTT (100% Offline) — GridWallVTT</title>
+    <title>Extract Battlemaps from Adventure PDFs for Foundry VTT in your browser — GridWallVTT</title>
     <meta
       name="description"
       content="Extract full-resolution battlemaps from Paizo Pathfinder, D&amp;D 5e, and OSR adventure PDFs 100% offline in your browser — zero server uploads. Trim book margins, snap grids to 70px/100px/140px, auto-trace dungeon walls &amp; export to Foundry VTT."
@@ -16,7 +16,7 @@
     <link rel="canonical" href="https://santoro-capital-ug.github.io/gridwallvtt/pdf-to-foundry-vtt-battlemap-extractor.html" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="GridWallVTT" />
-    <meta property="og:title" content="Extract Battlemaps from Adventure PDFs for Foundry VTT (100% Offline)" />
+    <meta property="og:title" content="Extract Battlemaps from Adventure PDFs for Foundry VTT in your browser" />
     <meta
       property="og:description"
       content="Pull crisp full-resolution battlemaps from adventure PDFs directly in your browser with zero uploads. Snap print margins, 1-click auto-wall dungeons &amp; export Foundry v12/v13 Scene JSON."
@@ -25,9 +25,9 @@
     <meta property="og:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="720" />
-    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing 60fps raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
+    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing  raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Extract Battlemaps from Adventure PDFs for Foundry VTT (100% Offline)" />
+    <meta name="twitter:title" content="Extract Battlemaps from Adventure PDFs for Foundry VTT in your browser" />
     <meta
       name="twitter:description"
       content="Stop screenshotting adventure PDFs or uploading paid modules to sketchy sites. Extract full-res maps locally, snap grids, auto-trace walls &amp; export Foundry v12/v13 JSON."
@@ -39,7 +39,7 @@
       "@graph": [
         {
           "@type": "TechArticle",
-          "headline": "Extract Battlemaps from Adventure PDFs for Foundry VTT (100% Offline)",
+          "headline": "Extract Battlemaps from Adventure PDFs for Foundry VTT in your browser",
           "description": "How Game Masters extract embedded battlemaps from commercial RPG adventure PDFs locally in their browser with zero cloud uploads, snap crooked print margins, auto-trace walls, and export to Foundry VTT v12/v13.",
           "url": "https://santoro-capital-ug.github.io/gridwallvtt/pdf-to-foundry-vtt-battlemap-extractor.html",
           "image": "https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png",
@@ -94,7 +94,7 @@
               "name": "Is my copyrighted Paizo, D&D, or OSR adventure PDF uploaded anywhere?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "No. GridWallVTT executes 100% locally inside your browser and enforces a strict Content Security Policy (connect-src 'none') that blocks all outbound network requests. Your adventure PDFs never touch an external server."
+                "text": "No. GridWallVTT executes 100% locally inside your browser and enforces a strict Content Security Policy (connect-src 'none') that restricts outbound connections. Your adventure PDFs never touch an external server."
               }
             },
             {
@@ -118,7 +118,7 @@
               "name": "What is Free vs. Pro for PDF battlemap prep?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "You can test GridWallVTT's full grid snapper, 1-Click Auto-Wall, Room Flood-Fill, clickable doors, live torchlight, and .dd2vtt export (up to 20x20 squares and 40 walls) completely free forever. Pro ($15 one-time, no subscription) unlocks the Local Adventure PDF Map Extractor, Multi-Map Batch Queue, unlimited 8K maps & walls, and native Foundry v12/v13 Scene JSON export."
+                "text": "You can test GridWallVTT's full grid snapper, 1-Click Auto-Wall, Room Flood-Fill, clickable doors, live torchlight, and .dd2vtt export (up to 20x20 squares and 40 walls) completely free. Pro ($15 one-time, no subscription) unlocks the Local Adventure PDF Map Extractor, Multi-Map Batch Queue, unlimited 8K maps & walls, and native Foundry v12/v13 Scene JSON export."
               }
             }
           ]
@@ -182,7 +182,7 @@
         <div class="guide-hero-copy">
           <span class="guide-eyebrow">Local PDF Extractor · Zero Cloud Uploads</span>
           <h1 id="guide-title" tabindex="-1">
-            Extract Battlemaps from <span class="brass-highlight">Adventure PDFs</span> for Foundry VTT (100% Offline)
+            Extract Battlemaps from <span class="brass-highlight">Adventure PDFs</span> for Foundry VTT in your browser
           </h1>
           <p class="guide-lead">
             <strong>In plain terms:</strong> Stop taking blurry screenshots of RPG module PDFs or uploading paid Paizo, D&amp;D 5e, and OSR books to sketchy online converter sites. Drop any adventure PDF straight into GridWallVTT: extract raw embedded maps locally in your browser, trim print margins to exact <strong>100px Foundry squares</strong>, auto-trace walls in one click, and export straight to Foundry VTT v12/v13.
@@ -298,7 +298,7 @@
           </div>
           <h2>Drop PDF — Never Upload It</h2>
           <p>
-            GridWallVTT reads embedded battlemap image plates directly inside your browser memory. Zero cloud storage, zero account, and safe for commercial PDFs.
+            GridWallVTT reads embedded battlemap image plates directly inside your browser memory. Zero cloud storage, no account required.
           </p>
         </article>
 
@@ -315,7 +315,7 @@
           </div>
           <h2>Fix Print Bleed &amp; Skewed Grids</h2>
           <p>
-            Book layouts squeeze maps onto 8.5×11" pages with uneven print borders. Snap 5–8 squares to exact <strong>70px, 100px, or 140px</strong> Foundry cells in 10 seconds.
+            Book layouts squeeze maps onto 8.5×11" pages with uneven print borders. Snap 5–8 squares to exact <strong>70px, 100px, or 140px</strong> Foundry cells.
           </p>
         </article>
 
@@ -345,12 +345,12 @@
         <ul>
           <li><strong>Blurry Screenshots:</strong> Snipping a map off a zoomed PDF page destroys crisp stone brickwork and bakes ugly screen aliasing into every grid line.</li>
           <li><strong>Shady "Free Online PDF Image Extractor" Websites:</strong> Uploading a $40 copyrighted adventure PDF to an unknown cloud server is slow, leaks your files, and still gives you an unaligned JPEG with no walls.</li>
-          <li><strong>Four-Tool Juggling Act:</strong> Installing command-line <code>pdfimages</code>, opening GIMP to crop book margins, guessing pixel widths, then spending 45 minutes clicking walls inside Foundry before Friday night's session.</li>
+          <li><strong>Four-Tool Juggling Act:</strong> Installing command-line <code>pdfimages</code>, opening GIMP to crop book margins, guessing pixel widths, then tracing walls by hand inside Foundry before Friday night's session.</li>
         </ul>
 
         <div class="callout">
           <p>
-            <strong>100% Offline Privacy Guarantee:</strong> GridWallVTT enforces an ironclad browser security header (<code>connect-src 'none'</code>). Even if you turn off Wi-Fi completely, every PDF scan, grid calibration, wall trace, and Foundry JSON export runs locally on your CPU.
+            <strong>Local file processing</strong> GridWallVTT enforces an ironclad browser security header (<code>connect-src 'none'</code>). Even if you turn off Wi-Fi completely, every PDF scan, grid calibration, wall trace, and Foundry JSON export runs locally on your CPU.
           </p>
         </div>
 
@@ -395,7 +395,7 @@
           </table>
         </div>
 
-        <h2>3. Step-by-Step: Adventure PDF to Playable Foundry Scene in 2 Minutes</h2>
+        <h2>3. Step-by-Step: Adventure PDF to Playable Foundry Scene</h2>
         <div class="playbook-steps">
           <div class="step-card">
             <h3>1. Drop Your Adventure PDF</h3>
@@ -478,12 +478,12 @@
             <a href="./fix-battlemap-grid-drift-foundry-dd2vtt.html" class="related-card">
               <span class="related-card-tag">Foundry VTT</span>
               <span class="related-card-title">Fix Battlemap Grid Drift in Foundry VTT &amp; .dd2vtt</span>
-              <span class="related-card-desc">Eliminate fractional 71.3px drift on Patreon &amp; PDF maps in 60 seconds.</span>
+              <span class="related-card-desc">Correct a sample 71.3px grid on Patreon &amp; PDF maps.</span>
             </a>
             <a href="./roll20-battlemap-grid-alignment-fixer.html" class="related-card">
               <span class="related-card-tag">Roll20 &amp; Owlbear</span>
-              <span class="related-card-title">Fix Misaligned Roll20 &amp; Owlbear Grids in 10 Seconds</span>
-              <span class="related-card-desc">Lock crooked maps to 70px/140px and beat Roll20's 5MB–10MB upload cap.</span>
+              <span class="related-card-title">Fix Misaligned Roll20 &amp; Owlbear Grids</span>
+              <span class="related-card-desc">Lock crooked maps to 70px/140px and preview the file size.</span>
             </a>
             <a href="./convert-dungeon-map-to-dd2vtt-universal-vtt.html" class="related-card">
               <span class="related-card-tag">Auto-Walls &amp; .dd2vtt</span>

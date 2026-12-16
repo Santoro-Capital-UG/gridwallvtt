@@ -25,12 +25,12 @@
     <meta property="og:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="720" />
-    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing 60fps raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
+    <meta property="og:image:alt" content="GridWallVTT — Atmospheric Cartographer's Workbench showing  raycast torchlight, vector dungeon walls, and .dd2vtt / Foundry VTT export" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Convert Any Dungeon Map to Universal VTT (.dd2vtt) With Auto-Walls" />
     <meta
       name="twitter:description"
-      content="Convert flat dungeon PNGs &amp; JPGs into .dd2vtt with 1-click auto-walls, 90% fewer laggy segments, clickable doors &amp; live Fog-of-War test. 100% offline."
+      content="Convert flat dungeon PNGs &amp; JPGs into .dd2vtt with 1-click auto-walls, editable segments, clickable doors &amp; live Fog-of-War test. 100% offline."
     />
     <meta name="twitter:image" content="https://santoro-capital-ug.github.io/gridwallvtt/assets/og-card.png" />
     <script type="application/ld+json">
@@ -70,7 +70,7 @@
               "@type": "HowToStep",
               "position": 2,
               "name": "Run 1-Click Auto-Wall or Room Flood-Fill",
-              "text": "On high-contrast B&W dungeons, click 1-Click Auto-Wall to trace walls and stone pillars with over 90 percent cleaner segments. On full-color painted maps, click inside open rooms with Room Flood-Fill (key 2)."
+              "text": "On high-contrast B&W dungeons, click 1-Click Auto-Wall to trace walls and stone pillars on the preview. On full-color painted maps, click inside open rooms with Room Flood-Fill (key 2)."
             },
             {
               "@type": "HowToStep",
@@ -102,7 +102,7 @@
               "name": "Does 1-Click Auto-Wall work on Dyson Logos, Watabou, and Donjon dungeons?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes. High-contrast black-and-white and crosshatched dungeon maps like Dyson Logos, Watabou One Page Dungeons, Donjon generators, and scanned OSR modules are ideal for 1-Click Auto-Wall. GridWallVTT detects corridors and stone pillars automatically while smoothing jagged pixel edges by over 90 percent so your VTT stays silky smooth."
+                "text": "Yes. High-contrast black-and-white and crosshatched dungeon maps like Dyson Logos, Watabou One Page Dungeons, Donjon generators, and scanned OSR modules are ideal for 1-Click Auto-Wall. GridWallVTT detects corridors and stone pillars automatically while smoothing jagged pixel edges for review."
               }
             },
             {
@@ -185,7 +185,7 @@
             Convert Any Dungeon Map to <span class="brass-highlight">Universal VTT</span> (<code>.dd2vtt</code>) With Auto-Walls
           </h1>
           <p class="guide-lead">
-            <strong>In plain terms:</strong> Dyson Logos, Watabou, Donjon, Inkarnate, and Patreon give you flat PNGs with zero walls. Drop any dungeon image into GridWallVTT to auto-trace clean walls &amp; stone pillars in one click (<strong>90%+ fewer laggy segments</strong>), flip doorways into clickable Doors, check live torchlight for leaks, and export standards-compliant <code>.dd2vtt</code> — 100% offline.
+            <strong>In plain terms:</strong> Dyson Logos, Watabou, Donjon, Inkarnate, and Patreon give you flat PNGs with zero walls. Drop any dungeon image into GridWallVTT to auto-trace clean walls &amp; stone pillars in one click, flip doorways into clickable Doors, check live torchlight for leaks, and export standards-compliant <code>.dd2vtt</code> — 100% offline.
           </p>
           <div class="guide-hero-actions">
             <a href="./index.html?demo=1" class="btn btn-primary">
@@ -206,7 +206,7 @@
         <aside class="blueprint-card" aria-label="Flat PNG dungeon map converted into a walled .dd2vtt Universal VTT bundle">
           <div class="blueprint-head">
             <span class="blueprint-title">Flat PNG → Walled .dd2vtt v0.3 Bundle</span>
-            <span class="badge badge-trust">−92% Wall Segments</span>
+            <span class="badge badge-trust">Wall preview</span>
           </div>
           <div class="blueprint-stage">
             <svg class="blueprint-svg" viewBox="0 0 520 264" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison showing a flat black-and-white dungeon PNG with zero walls on the left, converted into a standards-compliant .dd2vtt v0.3 Universal VTT map with simplified brass walls, pillars, open emerald door, azure window, and live raycast torchlight on the right">
@@ -319,7 +319,7 @@
           </div>
           <h2>Test Torchlight &amp; Open Doors Live</h2>
           <p>
-            Turn any wall segment into an openable Door or glass Window, drop Amber, Sapphire, or Emerald braziers, and drag the Torch Token at 60 FPS to spot light leaks before game night.
+            Turn any wall segment into an openable Door or glass Window, drop Amber, Sapphire, or Emerald braziers, and drag the Torch Token at to spot light leaks before game night.
           </p>
         </article>
 
@@ -342,58 +342,49 @@
 
       <!-- Practical Cartographer Manual -->
       <article class="guide-article">
-        <h2>1. Why Auto-Tracing Beats 45 Minutes of Clicking Walls by Hand</h2>
-        <p>
-          Finding a killer free dungeon map on r/battlemaps, Dyson's Dodecahedron, Watabou One Page Dungeon, or Patreon takes two minutes — then turning it into a lit VTT encounter with working doors steals the rest of your evening.
-        </p>
+        <h2>1. Choose a wall tracing method</h2>
+        <p>Start with the included black-and-white dungeon sample. Open Auto-Wall and adjust the ink threshold until the main walls are visible. If a detailed floor texture produces extra lines, switch to Flood-Fill or draw the wall segments by hand.</p>
         <ul>
-          <li><strong>Manual VTT Walling Is Tedious:</strong> Tracing 80 corridor corners, curved cavern walls, and stone pillars point-by-point inside Foundry or Roll20 eats 30–60 minutes per dungeon level.</li>
-          <li><strong>Naive Pixel Tracers Lag Player Laptops:</strong> Raw bitmap-to-wall scripts spit out 1,500+ tiny staircase micro-walls along every corridor, tanking Foundry VTT lighting frame rates for players on older machines.</li>
-          <li><strong>Hidden Light Leaks Spoil Encounters:</strong> Leaving one tiny 3-pixel gap between two walls lets player tokens see straight into the boss chamber the second they step inside.</li>
+          <li><strong>Check corners.</strong> Zoom in on diagonal lines, narrow passages and round pillars.</li>
+          <li><strong>Mark entrances.</strong> Review each door after tracing. Remove any line that crosses a passage you want to keep open.</li>
+          <li><strong>Preview sight lines.</strong> Move the torch across a doorway. If light passes through an unexpected gap, adjust the wall endpoints and preview again.</li>
         </ul>
-
-        <div class="callout">
-          <p>
-            <strong>Smart Corner Smoothing (90%+ Cleaner Walls):</strong> GridWallVTT collapses dense jagged pixels into crisp, connected vector wall chains automatically — turning thousands of raw wall pixels into ~30–50 razor-clean segments so Foundry VTT, Roll20, and Owlbear stay silky smooth at 60 FPS.
-          </p>
-        </div>
-
         <h2>2. Choosing the Right Wall Tool for Your Map Style</h2>
         <div tabindex="0" role="region" aria-labelledby="dd2vtt-compare-caption" class="table-wrapper">
-          <table class="table-comparison" style="--label-2: 'Best GridWallVTT Tool'; --label-3: 'Prep Time'; --label-4: 'VTT Performance';">
+          <table class="table-comparison" style="--label-2: 'Best GridWallVTT Tool'; --label-3: 'Check'; --label-4: 'What to review';">
             <caption id="dd2vtt-compare-caption">Matching Battlemap Art Styles to Auto-Walling Workflows</caption>
             <thead>
               <tr>
                 <th scope="col">Battlemap Source</th>
                 <th scope="col">Best GridWallVTT Tool</th>
-                <th scope="col">Prep Time</th>
-                <th scope="col">VTT Performance</th>
+                <th scope="col">Check</th>
+                <th scope="col">What to review</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <th scope="row">Dyson Logos / OSR / PDF B&amp;W</th>
                 <td><strong>1-Click Auto-Wall</strong> (adjust Ink Threshold &amp; Wall Smooth sliders).</td>
-                <td>~15 seconds</td>
-                <td>30–60 clean wall chains (pillars auto-detected).</td>
+                <td>Ink</td>
+                <td>Inspect pillars and narrow doorways.</td>
               </tr>
               <tr>
                 <th scope="row">Watabou / Donjon Generators</th>
                 <td><strong>Snap Grid (1)</strong> + <strong>1-Click Auto-Wall</strong> + click Doors (4).</td>
-                <td>~30 seconds</td>
-                <td>Zero drift + crisp 90° doorway portals.</td>
+                <td>Grid</td>
+                <td>Check far corners for grid drift.</td>
               </tr>
               <tr>
                 <th scope="row">Czepeku / Inkarnate / Patreon Color</th>
                 <td><strong>Room Flood-Fill (2)</strong> on open floors + <strong>Chain Walls (3)</strong>.</td>
-                <td>~60 seconds</td>
-                <td>Ignores tables, barrels &amp; rug clutter cleanly.</td>
+                <td>Floors</td>
+                <td>Look for colored objects inside the outline.</td>
               </tr>
               <tr class="row-highlight">
                 <th scope="row">Manual Clicking Inside Foundry</th>
                 <td>Point-by-point hand tracing without pre-import preview.</td>
-                <td>35–60 minutes</td>
-                <td>Prone to accidental gaps &amp; un-snapped corners.</td>
+                <td>Corners</td>
+                <td>Use the torch to check for small gaps.</td>
               </tr>
             </tbody>
           </table>
@@ -482,16 +473,16 @@
             <a href="./fix-battlemap-grid-drift-foundry-dd2vtt.html" class="related-card">
               <span class="related-card-tag">Foundry VTT</span>
               <span class="related-card-title">Fix Battlemap Grid Drift in Foundry VTT &amp; .dd2vtt</span>
-              <span class="related-card-desc">Eliminate fractional 71.3px drift on Patreon &amp; PDF maps in 60 seconds.</span>
+              <span class="related-card-desc">Correct a sample 71.3px grid on Patreon &amp; PDF maps.</span>
             </a>
             <a href="./roll20-battlemap-grid-alignment-fixer.html" class="related-card">
               <span class="related-card-tag">Roll20 &amp; Owlbear</span>
-              <span class="related-card-title">Fix Misaligned Roll20 &amp; Owlbear Grids in 10 Seconds</span>
-              <span class="related-card-desc">Lock crooked maps to 70px/140px and beat Roll20's 5MB–10MB upload cap.</span>
+              <span class="related-card-title">Fix Misaligned Roll20 &amp; Owlbear Grids</span>
+              <span class="related-card-desc">Lock crooked maps to 70px/140px and preview the file size.</span>
             </a>
             <a href="./pdf-to-foundry-vtt-battlemap-extractor.html" class="related-card">
               <span class="related-card-tag">Adventure PDFs</span>
-              <span class="related-card-title">Extract Battlemaps from Adventure PDFs (100% Offline)</span>
+              <span class="related-card-title">Extract Battlemaps from Adventure PDFs in your browser</span>
               <span class="related-card-desc">Pull full-resolution maps from Paizo &amp; 5e module PDFs with zero server uploads.</span>
             </a>
           </div>

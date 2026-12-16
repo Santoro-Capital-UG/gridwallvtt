@@ -70,7 +70,7 @@ const state = {
   hoveredWallIdx: -1,
   doorPulse: null, // { x, y, color, startTs }
 
-  // Live 60fps Torch & Dynamic Light State
+  // Live  Torch & Dynamic Light State
   torch: { x: 490, y: 245 },
   torchRadiusSquares: 6.0,
   activeLightColor: '#F5A623',
@@ -879,7 +879,7 @@ function updateTierUI() {
 }
 
 // ============================================================================
-// CANVAS RENDERING (60FPS LIVE RAYCAST + GRID + WALLS + PORTALS + CALIBRATION)
+// CANVAS RENDERING (interactive LIVE RAYCAST + GRID + WALLS + PORTALS + CALIBRATION)
 // ============================================================================
 
 function resizeCanvasToViewport() {
@@ -958,7 +958,7 @@ function render() {
     drawGridOverlay(mw, mh);
   }
 
-  // 3. Live 60fps Multi-Light Fog-of-War Overlay (Torch + Placed Dynamic Lights)
+  // 3. Live  Multi-Light Fog-of-War Overlay (Torch + Placed Dynamic Lights)
   if (state.showFog) {
     drawLiveRaycastFog(mw, mh);
   }
